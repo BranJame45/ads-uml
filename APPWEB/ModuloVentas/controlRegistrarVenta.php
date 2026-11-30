@@ -80,8 +80,11 @@ class controlRegistrarVenta
         $modeloProducto = new producto();
 
         $detalleReserva = $modeloDetalle->obtenerDetalleReserva($id_venta);
+        $datosPrevios = $modeloVenta->obtenerDatosComprobante($id_venta) ?? [];
+        $tipoComprobante = ($datosPrevios['tipo_documento'] ?? '') === 'RUC' ? 'Factura' : 'Boleta';
+        $numComprobante = $modeloVenta->obtenerCorrelativoComprobante($tipoComprobante);
         $modeloVenta->registrarPago($id_venta, $metodo_pago, $montoIngresado);
-        $modeloVenta->actualizarVentaCompletada($id_venta);
+        $modeloVenta->actualizarVentaCompletada($id_venta, $numComprobante, $tipoComprobante);
 
         foreach ($detalleReserva as $item) {
             $modeloProducto->liberarYDescontarStock((int)$item['id_prod'], (int)$item['cantidad']);
@@ -308,7 +311,6 @@ class controlRegistrarVenta
             return;
         }
 
-        $modeloVenta->registrarPago(0, $metodo_pago, $montoIngresado);
         $num_comprobante = $modeloVenta->obtenerCorrelativoComprobante($tipo_comprobante);
         $id_venta = $modeloVenta->registrarVenta(
             $id_cliente,

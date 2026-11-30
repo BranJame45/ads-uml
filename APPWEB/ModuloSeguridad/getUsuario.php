@@ -59,10 +59,6 @@ class getUsuario
         $control = new controlGestionarUsuario();
 
         if (isset($_POST['btnBuscar'])) {
-            if (!$this->validarBoton((string)$_POST['btnBuscar'])) {
-                $this->mostrarAccesoNoPermitido();
-                return;
-            }
             $textoBusqueda = trim((string)($_POST['txtBuscador'] ?? ''));
             if (!$this->validarCampoBusqueda($textoBusqueda)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(

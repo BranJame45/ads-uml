@@ -184,7 +184,7 @@ package "Modelos" {
     --
     + obtenerReservasPendientes(id_cliente: int): array
     + registrarPago(id_venta: int, metodo_pago: String, monto: double): bool
-    + actualizarVentaCompletada(id_venta: int): bool
+    + actualizarVentaCompletada(id_venta: int, num_comprobante: String, tipo_comprobante: String): bool
     + obtenerCorrelativoComprobante(tipo_comprobante: String): String
     + registrarVenta(id_cliente: int, id_usuario: int, num_comprobante: String, tipo_comprobante: String, total: double, adelanto: double, saldo: double, metodo_pago: String, estado: String): int
   }

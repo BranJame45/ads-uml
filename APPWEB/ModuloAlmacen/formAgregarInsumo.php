@@ -77,7 +77,7 @@ class formAgregarInsumo extends pantalla
                     </div>
                     <div class="form-group">
                         <label for="stock_minimo">Stock Mínimo</label>
-                        <input type="number" min="0" id="stock_minimo" name="stock_minimo" placeholder="0">
+                        <input type="number" step="0.01" min="0" id="stock_minimo" name="stock_minimo" placeholder="0.00">
                     </div>
                 </div>
 

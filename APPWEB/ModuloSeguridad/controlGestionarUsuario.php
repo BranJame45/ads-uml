@@ -52,6 +52,15 @@ class controlGestionarUsuario
             return;
         }
 
+        if ($modeloUsuario->verificarUsernameDuplicado($username) > 0) {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'El nombre de usuario ya está en uso',
+                'indexGestionarUsuario.php'
+            );
+            return;
+        }
+
         $passwordHash = $this->encriptarPassword($password);
         $id_usu = $modeloUsuario->registrarUsuario($documento, $nombre_completo, $username, $passwordHash);
 
@@ -91,6 +100,14 @@ class controlGestionarUsuario
         array $roles
     ): void {
         $modeloUsuario = new usuario();
+        if ($modeloUsuario->verificarUsernameDuplicado($username, $id_usu) > 0) {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'El nombre de usuario ya está en uso',
+                'indexGestionarUsuario.php'
+            );
+            return;
+        }
         $modeloUsuario->actualizarUsuario($id_usu, $nombre_completo, $username);
 
         if (trim($password) !== '') {

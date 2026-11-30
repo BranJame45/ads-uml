@@ -47,7 +47,7 @@ class controlGestionarInsumo
         int $id_unidad,
         int $id_prov,
         float $costo_unitario,
-        int $stock_minimo
+        float $stock_minimo
     ): void {
         $modelo = new producto();
         if ($modelo->verificarNombreInsumoDuplicado($nombre) !== 0) {
@@ -97,7 +97,7 @@ class controlGestionarInsumo
         int $id_unidad,
         int $id_prov,
         float $costo_unitario,
-        int $stock_minimo
+        float $stock_minimo
     ): void {
         $modelo = new producto();
         if ($modelo->verificarNombreEnOtroInsumo($nombre, $id_prod) !== 0) {

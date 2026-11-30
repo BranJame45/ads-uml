@@ -81,7 +81,7 @@ class formEditarInsumo extends pantalla
                     </div>
                     <div class="form-group">
                         <label for="stock_minimo">Stock Mínimo</label>
-                        <input type="number" min="0" id="stock_minimo" name="stock_minimo" value="<?= (int)$this->datosInsumo['stock_minimo'] ?>">
+                        <input type="number" step="0.01" min="0" id="stock_minimo" name="stock_minimo" value="<?= htmlspecialchars((string)$this->datosInsumo['stock_minimo'], ENT_QUOTES, 'UTF-8') ?>">
                     </div>
                 </div>
 

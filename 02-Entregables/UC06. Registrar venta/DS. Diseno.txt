@@ -217,7 +217,7 @@ group COMPLETAR RESERVA EXISTENTE
     m_ven --> ctrl : confirmacionPago
     deactivate m_ven
 
-    ctrl -> m_ven : actualizarVentaCompletada(id_venta: int): bool
+    ctrl -> m_ven : actualizarVentaCompletada(id_venta: int, num_comprobante: String, tipo_comprobante: String): bool
     activate m_ven
     m_ven -> db : conectarBD(): void
     activate db

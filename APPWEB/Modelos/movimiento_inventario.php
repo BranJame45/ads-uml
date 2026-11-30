@@ -136,7 +136,7 @@ class movimiento_inventario extends conexion
             $pdo = $this->conectarBD();
             $sql = "UPDATE Movimiento_Inventario
                     SET estado = 'Anulado',
-                        motivo_anulacion = CONCAT(?, ' (Anulado por usuario ID ', ?, ' el ', NOW(), ')')
+                        motivo_anulacion = CONCAT(?, ' (Anulado por usuario ', ?, ' el ', NOW(), ')')
                     WHERE id_movimiento = ?";
             $stmt = $pdo->prepare($sql);
             return $stmt->execute([$motivo_anulacion, $id_usuario, $id_movimiento]);

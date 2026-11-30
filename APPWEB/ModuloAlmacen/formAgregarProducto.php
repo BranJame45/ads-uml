@@ -70,7 +70,7 @@ class formAgregarProducto extends pantalla
                     </div>
                     <div class="form-group">
                         <label for="stock_minimo">Stock Mínimo</label>
-                        <input type="number" id="stock_minimo" name="stock_minimo" min="0" step="1" value="<?= htmlspecialchars($this->txtStockMinimo, ENT_QUOTES, 'UTF-8') ?>" placeholder="Ej. 10">
+                        <input type="number" id="stock_minimo" name="stock_minimo" min="0" step="0.01" value="<?= htmlspecialchars($this->txtStockMinimo, ENT_QUOTES, 'UTF-8') ?>" placeholder="Ej. 10">
                     </div>
                 </div>
 

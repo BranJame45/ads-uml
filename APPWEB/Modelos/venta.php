@@ -76,10 +76,15 @@ class venta extends conexion
         }
     }
 
-    public function actualizarVentaCompletada(int $id_venta): bool
+    public function actualizarVentaCompletada(int $id_venta, string $num_comprobante = '', string $tipo_comprobante = ''): bool
     {
         try {
             $pdo = $this->conectarBD();
+            if ($num_comprobante !== '' && $tipo_comprobante !== '') {
+                $sql = "UPDATE Venta SET estado = 'Completada', saldo = 0, num_comprobante = ?, tipo_comprobante = ? WHERE id_venta = ?";
+                $stmt = $pdo->prepare($sql);
+                return $stmt->execute([$num_comprobante, $tipo_comprobante, $id_venta]);
+            }
             $sql = "UPDATE Venta SET estado = 'Completada', saldo = 0 WHERE id_venta = ?";
             $stmt = $pdo->prepare($sql);
             return $stmt->execute([$id_venta]);
@@ -123,7 +128,7 @@ class venta extends conexion
                 if ($idPub !== false) {
                     $id_cliente = (int)$idPub;
                 } else {
-                    $insPub = $pdo->prepare("INSERT INTO Cliente (tipo_documento, documento, nombre, estado) VALUES ('DNI', '00000000', 'Público General', 'Inactivo')");
+                    $insPub = $pdo->prepare("INSERT INTO Cliente (tipo_documento, documento, nombre, estado) VALUES ('DNI', '00000000', 'Público General', 'Activo')");
                     $insPub->execute();
                     $id_cliente = (int)$pdo->lastInsertId();
                 }

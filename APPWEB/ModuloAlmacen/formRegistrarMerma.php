@@ -67,7 +67,7 @@ class formRegistrarMerma extends pantalla
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="cantidad">Cantidad Perdida</label>
-                        <input type="number" step="1" min="1" id="cantidad" name="cantidad" <?= $idProd <= 0 ? 'disabled' : '' ?> placeholder="0">
+                        <input type="number" step="0.01" min="0.01" id="cantidad" name="cantidad" <?= $idProd <= 0 ? 'disabled' : '' ?> placeholder="0.00">
                     </div>
                     <div class="form-group">
                         <label for="motivo">Motivo de la Merma</label>

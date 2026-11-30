@@ -86,6 +86,20 @@ class usuario extends conexion
         }
     }
 
+    public function verificarUsernameDuplicado(string $username, int $idExcluir = 0): int
+    {
+        try {
+            $pdo = $this->conectarBD();
+            $sql = 'SELECT id_usu FROM Usuario WHERE username = ? AND id_usu <> ? LIMIT 1';
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$username, $idExcluir]);
+            $id = $stmt->fetchColumn();
+            return $id !== false ? (int)$id : 0;
+        } finally {
+            $this->desconectarBD();
+        }
+    }
+
     public function registrarUsuario(string $documento, string $nombre_completo, string $username, string $passwordHash): int
     {
         try {

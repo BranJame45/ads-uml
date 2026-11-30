@@ -21,7 +21,7 @@ class getInsumo
         int $id_unidad,
         int $id_prov,
         float $costo_unitario,
-        int $stock_minimo
+        float $stock_minimo
     ): int {
         if (
             trim($nombre) === '' ||
@@ -86,7 +86,7 @@ class getInsumo
             $costoRaw = trim((string)($_POST['costo_unitario'] ?? ''));
             $stockRaw = trim((string)($_POST['stock_minimo'] ?? ''));
             $costo_unitario = $costoRaw !== '' ? (float)$costoRaw : 0.0;
-            $stock_minimo = $stockRaw !== '' ? (int)$stockRaw : -1;
+            $stock_minimo = $stockRaw !== '' ? (float)$stockRaw : -1.0;
 
             if ($this->validarCampos($nombre, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
@@ -124,7 +124,7 @@ class getInsumo
             $costoRaw = trim((string)($_POST['costo_unitario'] ?? ''));
             $stockRaw = trim((string)($_POST['stock_minimo'] ?? ''));
             $costo_unitario = $costoRaw !== '' ? (float)$costoRaw : 0.0;
-            $stock_minimo = $stockRaw !== '' ? (int)$stockRaw : -1;
+            $stock_minimo = $stockRaw !== '' ? (float)$stockRaw : -1.0;
 
             if ($this->validarCampos($nombre, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(

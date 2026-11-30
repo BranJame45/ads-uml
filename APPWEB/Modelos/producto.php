@@ -43,17 +43,17 @@ class producto extends conexion
         try {
             $pdo = $this->conectarBD();
             $like = '%' . $textoBusqueda . '%';
-            $sql = "SELECT p.id_prod, p.codigo, p.nombre, c.nombre AS categoria, u.nombre AS unidad, u.abreviatura,
+            $sql = "SELECT p.id_prod, p.nombre, c.nombre AS categoria, u.nombre AS unidad, u.abreviatura,
                            p.precio_venta, p.stock_fisico, p.stock_minimo,
                            CASE WHEN p.stock_fisico <= p.stock_minimo THEN 'Crítico' ELSE 'Normal' END AS estado_stock
                     FROM Producto p
                     INNER JOIN Categoria c ON p.id_categoria = c.id_categoria
                     INNER JOIN Unidad_Medida u ON p.id_unidad = u.id_unidad
                     WHERE p.tipo = 'Terminado' AND p.estado = 'Activo'
-                      AND (p.nombre LIKE ? OR c.nombre LIKE ? OR p.codigo = ?)
+                      AND (p.nombre LIKE ? OR c.nombre LIKE ?)
                     ORDER BY p.nombre";
             $stmt = $pdo->prepare($sql);
-            $stmt->execute([$like, $like, $textoBusqueda]);
+            $stmt->execute([$like, $like]);
             return $stmt->fetchAll();
         } finally {
             $this->desconectarBD();
@@ -79,7 +79,7 @@ class producto extends conexion
         int $id_categoria,
         int $id_unidad,
         float $precio_venta,
-        int $stock_minimo
+        float $stock_minimo
     ): int {
         try {
             $pdo = $this->conectarBD();
@@ -129,7 +129,7 @@ class producto extends conexion
         int $id_categoria,
         int $id_unidad,
         float $precio_venta,
-        int $stock_minimo
+        float $stock_minimo
     ): bool {
         try {
             $pdo = $this->conectarBD();
@@ -219,7 +219,7 @@ class producto extends conexion
             $pdo = $this->conectarBD();
             $sql = 'UPDATE Producto SET stock_fisico = stock_fisico - ? WHERE id_prod = ?';
             $stmt = $pdo->prepare($sql);
-            return $stmt->execute([(int)round($cantidad), $id_prod]);
+            return $stmt->execute([$cantidad, $id_prod]);
         } finally {
             $this->desconectarBD();
         }
@@ -231,7 +231,7 @@ class producto extends conexion
             $pdo = $this->conectarBD();
             $sql = 'UPDATE Producto SET stock_fisico = stock_fisico + ? WHERE id_prod = ?';
             $stmt = $pdo->prepare($sql);
-            return $stmt->execute([(int)round($cantidad), $id_prod]);
+            return $stmt->execute([$cantidad, $id_prod]);
         } finally {
             $this->desconectarBD();
         }
@@ -298,7 +298,7 @@ class producto extends conexion
         int $id_unidad,
         int $id_prov,
         float $costo_unitario,
-        int $stock_minimo
+        float $stock_minimo
     ): int {
         try {
             $pdo = $this->conectarBD();
@@ -349,7 +349,7 @@ class producto extends conexion
         int $id_unidad,
         int $id_prov,
         float $costo_unitario,
-        int $stock_minimo
+        float $stock_minimo
     ): bool {
         try {
             $pdo = $this->conectarBD();

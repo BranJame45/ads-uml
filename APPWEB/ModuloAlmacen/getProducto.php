@@ -20,7 +20,7 @@ class getProducto
         int $id_categoria,
         int $id_unidad,
         float $precio_venta,
-        int $stock_minimo
+        float $stock_minimo
     ): int {
         if (
             trim($nombre) === '' ||
@@ -44,10 +44,6 @@ class getProducto
         $control = new controlGestionarProducto();
 
         if (isset($_POST['btnBuscar'])) {
-            if (!$this->validarBoton((string)$_POST['btnBuscar'])) {
-                $this->mostrarAccesoNoPermitido();
-                return;
-            }
             $textoBusqueda = trim((string)($_POST['txtBuscador'] ?? ''));
             if (!$this->validarCampoBusqueda($textoBusqueda)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
@@ -80,14 +76,14 @@ class getProducto
                 $this->mostrarAccesoNoPermitido();
                 return;
             }
-            $nombre = htmlspecialchars(trim((string)($_POST['nombre'] ?? '')), ENT_QUOTES, 'UTF-8');
-            $descripcion = htmlspecialchars(trim((string)($_POST['descripcion'] ?? '')), ENT_QUOTES, 'UTF-8');
+            $nombre = trim((string)($_POST['nombre'] ?? ''));
+            $descripcion = trim((string)($_POST['descripcion'] ?? ''));
             $id_categoria = (int)($_POST['id_categoria'] ?? 0);
             $id_unidad = (int)($_POST['id_unidad'] ?? 0);
             $precioCrudo = trim((string)($_POST['precio_venta'] ?? ''));
             $stockCrudo = trim((string)($_POST['stock_minimo'] ?? ''));
             $precio_venta = $precioCrudo !== '' ? (float)$precioCrudo : 0.0;
-            $stock_minimo = $stockCrudo !== '' ? (int)$stockCrudo : -1;
+            $stock_minimo = $stockCrudo !== '' ? (float)$stockCrudo : -1.0;
 
             if ($this->validarCampos($nombre, $id_categoria, $id_unidad, $precio_venta, $stock_minimo) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
@@ -118,13 +114,13 @@ class getProducto
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
-            $nombre = htmlspecialchars(trim((string)($_POST['nombre'] ?? '')), ENT_QUOTES, 'UTF-8');
+            $nombre = trim((string)($_POST['nombre'] ?? ''));
             $id_categoria = (int)($_POST['id_categoria'] ?? 0);
             $id_unidad = (int)($_POST['id_unidad'] ?? 0);
             $precioCrudo = trim((string)($_POST['precio_venta'] ?? ''));
             $stockCrudo = trim((string)($_POST['stock_minimo'] ?? ''));
             $precio_venta = $precioCrudo !== '' ? (float)$precioCrudo : 0.0;
-            $stock_minimo = $stockCrudo !== '' ? (int)$stockCrudo : -1;
+            $stock_minimo = $stockCrudo !== '' ? (float)$stockCrudo : -1.0;
 
             if ($this->validarCampos($nombre, $id_categoria, $id_unidad, $precio_venta, $stock_minimo) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(

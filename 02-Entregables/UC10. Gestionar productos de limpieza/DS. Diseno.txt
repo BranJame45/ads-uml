@@ -59,18 +59,6 @@ group BUSCAR PRODUCTO
   f_gest -> get_p : POST(txtBuscador: String, btnBuscar: String)
   activate get_p
 
-  get_p -> get_p : validarBoton(btnBuscar: String): bool
-
-  break si validarBoton() == false
-    get_p -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarProducto.php")
-    activate b_msg
-    b_msg -> pant : cabeceraShow("Error"): void
-    activate pant
-    b_msg -> pant : pieShow(): void
-    deactivate pant
-    deactivate b_msg
-  end
-
   get_p -> get_p : validarCampoBusqueda(textoBusqueda: String): bool
 
   break si validarCampoBusqueda() == false

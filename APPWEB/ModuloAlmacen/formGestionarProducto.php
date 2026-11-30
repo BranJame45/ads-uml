@@ -77,8 +77,8 @@ class formGestionarProducto extends pantalla
                                 <td><?= htmlspecialchars((string)$p['categoria'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars((string)$p['unidad'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td>S/ <?= number_format((float)$p['precio_venta'], 2) ?></td>
-                                <td><?= (int)$p['stock_fisico'] ?></td>
-                                <td><?= (int)$p['stock_minimo'] ?></td>
+                                <td><?= number_format((float)$p['stock_fisico'], 2) ?></td>
+                                <td><?= number_format((float)$p['stock_minimo'], 2) ?></td>
                                 <td>
                                     <span class="status-pill <?= $critico ? 'status-critical' : 'status-normal' ?>">
                                         <?= htmlspecialchars((string)$p['estado_stock'], ENT_QUOTES, 'UTF-8') ?>

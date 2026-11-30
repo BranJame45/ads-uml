@@ -47,7 +47,7 @@ class controlGestionarProducto
         int $id_categoria,
         int $id_unidad,
         float $precio_venta,
-        int $stock_minimo
+        float $stock_minimo
     ): void {
         $modeloProducto = new producto();
         $resultado = $modeloProducto->verificarNombreDuplicado($nombre);
@@ -107,7 +107,7 @@ class controlGestionarProducto
         int $id_categoria,
         int $id_unidad,
         float $precio_venta,
-        int $stock_minimo
+        float $stock_minimo
     ): void {
         $modeloProducto = new producto();
         $resultado = $modeloProducto->verificarNombreEnOtroProducto($nombre, $id_prod);
