@@ -1,0 +1,307 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC12: Registrar Producción
+
+actor "Encargado de Almacén" as encargado
+boundary "formRegistrarProduccion" as f_prod
+boundary "formPanelPrincipal" as f_panel
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexRegistrarProduccion" as idx
+control "getProduccion" as get_p
+control "controlRegistrarProduccion" as ctrl
+entity "producto" as m_prod
+entity "receta" as m_rec
+entity "produccion" as m_produccion
+entity "produccion_detalle" as m_pdet
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+encargado -> idx : activar(): void
+activate idx
+
+idx -> ctrl : mostrarFormularioProduccion(): void
+activate ctrl
+
+ctrl -> f_prod : formRegistrarProduccionShow(): void
+activate f_prod
+f_prod -> pant : cabeceraShow("Registro de Producción"): void
+activate pant
+f_prod -> pant : menuShow(): void
+f_prod -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== RAMA 1: BUSCAR PRODUCTO (SIN isset POR DA) ===================
+group BUSCAR PRODUCTO
+  f_prod -> get_p : POST(txtBuscarProducto: String, btnBuscarProducto: String)
+  activate get_p
+
+  get_p -> get_p : validarCampoBusqueda(textoBusqueda: String): bool
+
+  break si validarCampoBusqueda() == false
+    get_p -> b_msg : viewMensajeSistemaShow("Error", "Debe ingresar un nombre o código de producto", "indexRegistrarProduccion.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_p -> ctrl : buscarProductoTerminado(textoBusqueda: String): void
+  activate ctrl
+
+  ctrl -> m_prod : buscarProductoTerminado(textoBusqueda: String): array
+  activate m_prod
+  m_prod -> db : conectarBD(): void
+  activate db
+  db --> m_prod : conn
+  m_prod -> db : desconectarBD(): void
+  deactivate db
+  m_prod --> ctrl : datosProducto
+  deactivate m_prod
+
+  break si datosProducto es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Aviso", "Producto no encontrado", "indexRegistrarProduccion.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Aviso"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> f_prod : formRegistrarProduccionShow(datosProducto: array): void
+  f_prod -> pant : cabeceraShow("Registro de Producción"): void
+  activate pant
+  f_prod -> pant : menuShow(): void
+  f_prod -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_p
+end
+
+' =================== RAMA 2: CALCULAR INSUMOS ===================
+group CALCULAR INSUMOS
+  f_prod -> get_p : POST(id_producto: int, cantidad_producir: int, btnCalcularInsumos: String)
+  activate get_p
+
+  get_p -> get_p : validarBoton(btnCalcularInsumos: String): bool
+
+  break si validarBoton() == false
+    get_p -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarProduccion.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_p -> get_p : validarProductoEnSesion(id_producto: int): bool
+
+  break si validarProductoEnSesion() == false
+    get_p -> b_msg : viewMensajeSistemaShow("Error", "Debe buscar y seleccionar un producto antes de calcular", "indexRegistrarProduccion.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_p -> get_p : validarCantidadProducir(cantidad_producir: int): bool
+
+  break si validarCantidadProducir() == false
+    get_p -> b_msg : viewMensajeSistemaShow("Error", "La cantidad a producir debe ser mayor a cero", "indexRegistrarProduccion.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_p -> ctrl : calcularInsumos(id_producto: int, cantidad_producir: int): void
+  activate ctrl
+
+  ctrl -> m_rec : obtenerRecetaProducto(id_producto: int): array
+  activate m_rec
+  m_rec -> db : conectarBD(): void
+  activate db
+  db --> m_rec : conn
+  m_rec -> db : desconectarBD(): void
+  deactivate db
+  m_rec --> ctrl : listaReceta
+  deactivate m_rec
+
+  break si listaReceta está vacía
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "El producto seleccionado no tiene una receta asignada", "indexRegistrarProduccion.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> ctrl : calcularInsumosRequeridos(listaReceta: array, cantidad_producir: int): array
+
+  ctrl -> f_prod : formRegistrarProduccionShow(recetaCalculada: array): void
+  f_prod -> pant : cabeceraShow("Registro de Producción"): void
+  activate pant
+  f_prod -> pant : menuShow(): void
+  f_prod -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_p
+end
+
+' =================== RAMA 3: CANCELAR O CONFIRMAR PRODUCCIÓN ===================
+group CONFIRMAR O CANCELAR PRODUCCIÓN
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_prod -> get_p : POST(btnCancelar: String)
+    activate get_p
+
+    get_p -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> f_panel : formPanelPrincipalShow(): void
+    activate f_panel
+    f_panel -> pant : cabeceraShow("Panel Principal"): void
+    activate pant
+    f_panel -> pant : menuShow(): void
+    f_panel -> pant : pieShow(): void
+    deactivate pant
+    deactivate f_panel
+
+    deactivate ctrl
+    deactivate get_p
+  else el usuario presiona btnConfirmarProduccion
+    f_prod -> get_p : POST(id_producto: int, cantidad_producida: int, btnConfirmarProduccion: String)
+    activate get_p
+
+    get_p -> get_p : validarBoton(btnConfirmarProduccion: String): bool
+
+    break si validarBoton() == false
+      get_p -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarProduccion.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_p -> get_p : validarRecetaEnSesion(recetaCalculada: array): bool
+
+    break si validarRecetaEnSesion() == false
+      get_p -> b_msg : viewMensajeSistemaShow("Error", "Debe calcular los insumos requeridos antes de confirmar", "indexRegistrarProduccion.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_p -> ctrl : confirmarProduccion(id_producto: int, cantidad_producida: int, id_usuario: int): void
+    activate ctrl
+
+    ctrl -> m_prod : verificarStockInsumos(recetaCalculada: array): bool
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : stockSuficiente
+    deactivate m_prod
+
+    break si stockSuficiente == false
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "Stock insuficiente en uno o más insumos químicos para la producción solicitada", "indexRegistrarProduccion.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> m_produccion : registrarProduccion(id_producto: int, cantidad_producida: int, id_usuario: int): int
+    activate m_produccion
+    m_produccion -> db : conectarBD(): void
+    activate db
+    db --> m_produccion : conn
+    m_produccion -> db : desconectarBD(): void
+    deactivate db
+    m_produccion --> ctrl : id_produccion
+    deactivate m_produccion
+
+    ctrl -> m_pdet : registrarProduccionDetalle(id_produccion: int, id_insumo: int, cantidad_consumida: double): bool
+    activate m_pdet
+    m_pdet -> db : conectarBD(): void
+    activate db
+    db --> m_pdet : conn
+    m_pdet -> db : desconectarBD(): void
+    deactivate db
+    m_pdet --> ctrl : confirmacionDetalle
+    deactivate m_pdet
+
+    ctrl -> m_prod : descontarStockFisico(id_insumo: int, cantidad_consumida: double): bool
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : confirmacionInsumos
+    deactivate m_prod
+
+    ctrl -> m_prod : sumarStockFisico(id_producto: int, cantidad_producida: int): bool
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : confirmacionProducto
+    deactivate m_prod
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Producción registrada exitosamente. Inventario actualizado", "indexRegistrarProduccion.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> f_prod : formRegistrarProduccionShow(): void
+    f_prod -> pant : cabeceraShow("Registro de Producción"): void
+    activate pant
+    f_prod -> pant : menuShow(): void
+    f_prod -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_p
+  end
+end
+
+deactivate f_prod
+
+@enduml

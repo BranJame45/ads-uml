@@ -1,0 +1,550 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC04: Gestionar Usuarios
+
+actor "Administrador" as admin
+boundary "formGestionarUsuario" as f_gest
+boundary "formAgregarUsuario" as f_add
+boundary "formEditarUsuario" as f_edit
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexGestionarUsuario" as idx
+control "getUsuario" as get_u
+control "controlGestionarUsuario" as ctrl
+entity "usuario" as m_usu
+entity "usuario_rol" as m_urol
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+admin -> idx : Activar
+activate idx
+
+idx -> ctrl : mostrarListado(): void
+activate ctrl
+
+ctrl -> m_usu : obtenerUsuarios(): array
+activate m_usu
+m_usu -> db : conectarBD(): void
+activate db
+db --> m_usu : conn
+m_usu -> db : desconectarBD(): void
+deactivate db
+m_usu --> ctrl : listadoUsuarios
+deactivate m_usu
+
+ctrl -> f_gest : formGestionarUsuarioShow(listadoUsuarios: array): void
+activate f_gest
+f_gest -> pant : cabeceraShow("Gestión de Usuarios"): void
+activate pant
+f_gest -> pant : menuShow(): void
+f_gest -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== RAMA 1: BUSCAR USUARIO (SIN isset POR R4) ===================
+group BUSCAR USUARIO
+  f_gest -> get_u : POST(txtBuscador: String, btnBuscar: String)
+  activate get_u
+
+  get_u -> get_u : validarCampoBusqueda(textoBusqueda: String): bool
+
+  break si validarCampoBusqueda() == false
+    get_u -> b_msg : viewMensajeSistemaShow("Error", "Debe ingresar un DNI, nombre o rol para buscar", "indexGestionarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_u -> ctrl : buscarUsuarios(textoBusqueda: String): void
+  activate ctrl
+
+  ctrl -> m_usu : obtenerUsuariosFiltrados(textoBusqueda: String): array
+  activate m_usu
+  m_usu -> db : conectarBD(): void
+  activate db
+  db --> m_usu : conn
+  m_usu -> db : desconectarBD(): void
+  deactivate db
+  m_usu --> ctrl : listadoFiltrado
+  deactivate m_usu
+
+  ctrl -> f_gest : formGestionarUsuarioShow(listadoFiltrado: array): void
+  f_gest -> pant : cabeceraShow("Gestión de Usuarios"): void
+  activate pant
+  f_gest -> pant : menuShow(): void
+  f_gest -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_u
+end
+
+' =================== RAMA 2: AGREGAR USUARIO ===================
+group AGREGAR USUARIO
+  f_gest -> get_u : POST(btnNuevoUsuario: String)
+  activate get_u
+
+  get_u -> get_u : validarBoton(btnNuevoUsuario: String): bool
+
+  break si validarBoton() == false
+    get_u -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_u -> ctrl : mostrarFormularioAgregar(): void
+  activate ctrl
+
+  ctrl -> f_add : formAgregarUsuarioShow(): void
+  activate f_add
+  f_add -> pant : cabeceraShow("Nuevo Usuario"): void
+  activate pant
+  f_add -> pant : menuShow(): void
+  f_add -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_u
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_add -> get_u : POST(btnCancelar: String)
+    activate get_u
+    get_u -> ctrl : cancelarOperacion(): void
+    activate ctrl
+    ctrl -> ctrl : mostrarListado(): void
+    ctrl -> m_usu : obtenerUsuarios(): array
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : listadoUsuarios
+    deactivate m_usu
+    ctrl -> f_gest : formGestionarUsuarioShow(listadoUsuarios: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Usuarios"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+    deactivate ctrl
+    deactivate get_u
+  else el usuario presiona btnGuardarNuevo
+    f_add -> get_u : POST(documento: String, nombre_completo: String, username: String, password: String, roles: array, btnGuardarNuevo: String)
+    activate get_u
+
+    get_u -> get_u : validarBoton(btnGuardarNuevo: String): bool
+
+    break si validarBoton() == false
+      get_u -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarUsuario.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_u -> get_u : validarCampos(documento: String, nombre_completo: String, username: String, password: String): int
+
+    break si validarCampos() == 0
+      get_u -> b_msg : viewMensajeSistemaShow("Error", "El DNI, nombre, usuario y contraseña son obligatorios", "indexGestionarUsuario.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_u -> get_u : validarRolesSeleccionados(roles: array): bool
+
+    break si validarRolesSeleccionados() == false
+      get_u -> b_msg : viewMensajeSistemaShow("Error", "Debe asignar al menos un rol al usuario", "indexGestionarUsuario.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_u -> ctrl : agregarUsuario(documento: String, nombre_completo: String, username: String, password: String, roles: array): void
+    activate ctrl
+
+    ctrl -> m_usu : verificarDocumentoDuplicado(documento: String): int
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : resultado
+    deactivate m_usu
+
+    break si resultado != 0
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "Ya existe un usuario registrado con ese DNI", "indexGestionarUsuario.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> ctrl : encriptarPassword(password: String): String
+
+    ctrl -> m_usu : registrarUsuario(documento: String, nombre_completo: String, username: String, passwordHash: String): int
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : id_usu
+    deactivate m_usu
+
+    ctrl -> m_urol : registrarRolesUsuario(id_usu: int, roles: array): bool
+    activate m_urol
+    m_urol -> db : conectarBD(): void
+    activate db
+    db --> m_urol : conn
+    m_urol -> db : desconectarBD(): void
+    deactivate db
+    m_urol --> ctrl : confirmacionRoles
+    deactivate m_urol
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Usuario registrado correctamente", "indexGestionarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> m_usu : obtenerUsuarios(): array
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : listadoUsuarios
+    deactivate m_usu
+
+    ctrl -> f_gest : formGestionarUsuarioShow(listadoUsuarios: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Usuarios"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_u
+  end
+
+  deactivate f_add
+end
+
+' =================== RAMA 3: EDITAR USUARIO ===================
+group EDITAR USUARIO
+  f_gest -> get_u : POST(id_usu: int, btnEditarUsuario: String)
+  activate get_u
+
+  get_u -> get_u : validarBoton(btnEditarUsuario: String): bool
+
+  break si validarBoton() == false
+    get_u -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_u -> ctrl : mostrarFormularioEditar(id_usu: int): void
+  activate ctrl
+
+  ctrl -> m_usu : obtenerDatosUsuario(id_usu: int): array
+  activate m_usu
+  m_usu -> db : conectarBD(): void
+  activate db
+  db --> m_usu : conn
+  m_usu -> db : desconectarBD(): void
+  deactivate db
+  m_usu --> ctrl : datosUsuario
+  deactivate m_usu
+
+  break si datosUsuario es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "El usuario solicitado no existe", "indexGestionarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> f_edit : formEditarUsuarioShow(datosUsuario: array): void
+  activate f_edit
+  f_edit -> pant : cabeceraShow("Editar Usuario"): void
+  activate pant
+  f_edit -> pant : menuShow(): void
+  f_edit -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_u
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_edit -> get_u : POST(btnCancelar: String)
+    activate get_u
+    get_u -> ctrl : cancelarOperacion(): void
+    activate ctrl
+    ctrl -> ctrl : mostrarListado(): void
+    ctrl -> m_usu : obtenerUsuarios(): array
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : listadoUsuarios
+    deactivate m_usu
+    ctrl -> f_gest : formGestionarUsuarioShow(listadoUsuarios: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Usuarios"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+    deactivate ctrl
+    deactivate get_u
+  else el usuario presiona btnGuardarCambios
+    f_edit -> get_u : POST(id_usu: int, nombre_completo: String, username: String, password: String, roles: array, btnGuardarCambios: String)
+    activate get_u
+
+    get_u -> get_u : validarBoton(btnGuardarCambios: String): bool
+
+    break si validarBoton() == false
+      get_u -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarUsuario.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_u -> get_u : validarCamposEdicion(nombre_completo: String, username: String): int
+
+    break si validarCamposEdicion() == 0
+      get_u -> b_msg : viewMensajeSistemaShow("Error", "El nombre y el usuario son obligatorios", "indexGestionarUsuario.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_u -> get_u : validarRolesSeleccionados(roles: array): bool
+
+    break si validarRolesSeleccionados() == false
+      get_u -> b_msg : viewMensajeSistemaShow("Error", "Debe asignar al menos un rol al usuario", "indexGestionarUsuario.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_u -> ctrl : editarUsuario(id_usu: int, nombre_completo: String, username: String, password: String, roles: array): void
+    activate ctrl
+
+    ctrl -> m_usu : actualizarUsuario(id_usu: int, nombre_completo: String, username: String): bool
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : confirmacion
+    deactivate m_usu
+
+    opt si escribió nueva contraseña (password != "")
+      ctrl -> ctrl : encriptarPassword(password: String): String
+      ctrl -> m_usu : actualizarPassword(id_usu: int, passwordHash: String): bool
+      activate m_usu
+      m_usu -> db : conectarBD(): void
+      activate db
+      db --> m_usu : conn
+      m_usu -> db : desconectarBD(): void
+      deactivate db
+      m_usu --> ctrl : confirmacionPass
+      deactivate m_usu
+    end
+
+    ctrl -> m_urol : actualizarRolesUsuario(id_usu: int, roles: array): bool
+    activate m_urol
+    m_urol -> db : conectarBD(): void
+    activate db
+    db --> m_urol : conn
+    m_urol -> db : desconectarBD(): void
+    deactivate db
+    m_urol --> ctrl : confirmacionRoles
+    deactivate m_urol
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Datos del usuario actualizados correctamente", "indexGestionarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> m_usu : obtenerUsuarios(): array
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : listadoUsuarios
+    deactivate m_usu
+
+    ctrl -> f_gest : formGestionarUsuarioShow(listadoUsuarios: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Usuarios"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_u
+  end
+
+  deactivate f_edit
+end
+
+' =================== RAMA 4: CAMBIAR ESTADO USUARIO ===================
+group CAMBIAR ESTADO USUARIO
+  f_gest -> get_u : POST(id_usu: int, btnCambiarEstado: String)
+  activate get_u
+
+  get_u -> get_u : validarBoton(btnCambiarEstado: String): bool
+
+  break si validarBoton() == false
+    get_u -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_u -> ctrl : cambiarEstadoUsuario(id_usu: int): void
+  activate ctrl
+
+  ctrl -> m_usu : obtenerEstadoUsuario(id_usu: int): String
+  activate m_usu
+  m_usu -> db : conectarBD(): void
+  activate db
+  db --> m_usu : conn
+  m_usu -> db : desconectarBD(): void
+  deactivate db
+  m_usu --> ctrl : estadoActual
+  deactivate m_usu
+
+  break si estadoActual es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "El usuario solicitado no existe", "indexGestionarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  alt si estadoActual == 'Activo'
+    ctrl -> m_usu : cambiarEstadoUsuario(id_usu: int, 'Inactivo'): bool
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : confirmacion
+    deactivate m_usu
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Usuario deshabilitado correctamente", "indexGestionarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  else si estadoActual == 'Inactivo'
+    ctrl -> m_usu : cambiarEstadoUsuario(id_usu: int, 'Activo'): bool
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : confirmacion
+    deactivate m_usu
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Usuario habilitado correctamente", "indexGestionarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> m_usu : obtenerUsuarios(): array
+  activate m_usu
+  m_usu -> db : conectarBD(): void
+  activate db
+  db --> m_usu : conn
+  m_usu -> db : desconectarBD(): void
+  deactivate db
+  m_usu --> ctrl : listadoUsuarios
+  deactivate m_usu
+
+  ctrl -> f_gest : formGestionarUsuarioShow(listadoUsuarios: array): void
+  f_gest -> pant : cabeceraShow("Gestión de Usuarios"): void
+  activate pant
+  f_gest -> pant : menuShow(): void
+  f_gest -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_u
+end
+
+deactivate f_gest
+
+@enduml

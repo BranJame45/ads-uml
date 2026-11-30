@@ -1,0 +1,252 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC06: Registrar Venta
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  class "mensajeConfirmacion" as b_confirm {
+    - lblPregunta : label
+    - btnAceptar : button
+    - btnCancelar : button
+    --
+    + mensajeConfirmacionShow(descripcion: String, id: int, actionUrl: String): void
+  }
+
+  class "libreriaPDF" as lib_pdf {
+    + instanciar(): libreriaPDF
+    + renderizarTablaHTML(lista: array, columnas: array, titulo: String): String
+    + generarYDescargarPDF(html: String): void
+  }
+
+  b_msg --|> pant
+  b_confirm --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO VENTAS (UC06)
+' ============================================================
+package "Módulo Ventas" {
+  class "indexRegistrarVenta" as idx {
+    + activar(): void
+  }
+
+  class "formSeleccionCliente" as f_sel {
+    - txtBuscarCliente : input[text]
+    - btnBuscarCliente : button
+    - lblNombre : label
+    - lblDocumento : label
+    - btnCompletarReserva : button
+    - btnIniciarNuevaVenta : button
+    --
+    + formSeleccionClienteShow(datosCliente: array): void
+  }
+
+  class "formCobroReserva" as f_cres {
+    - listadoDetalleReserva : table
+    - lblSaldoPendiente : label
+    - cboMetodoPago : select
+    - txtMontoIngresado : input[number]
+    - btnConfirmarPago : button
+    - btnCancelar : button
+    --
+    + formCobroReservaShow(datosReserva: array, detalleReserva: array): void
+  }
+
+  class "formCatalogoCarrito" as f_cat {
+    - txtBuscarItem : input[text]
+    - btnBuscarItem : button
+    - listadoProductos : table
+    - txtCantidad : input[number]
+    - btnAgregarCarrito : button
+    - cboTipoComprobante : select
+    - listadoCarrito : table
+    - btnModificarCantidad : button
+    - btnEliminarItem : button
+    - lblSubtotal : label
+    - lblIGV : label
+    - lblTotalGeneral : label
+    - btnProcesarVenta : button
+    --
+    + formCatalogoCarritoShow(listado: array): void
+  }
+
+  class "formCobroFinal" as f_cfin {
+    - resumenVenta : table
+    - cboMetodoPago : select
+    - txtMontoIngresado : input[number]
+    - btnConfirmarTransaccion : button
+    - btnCancelar : button
+    --
+    + formCobroFinalShow(resumenVenta: array): void
+  }
+
+  class "formVistaComprobante" as f_comp {
+    - datosComprobante : table
+    - btnImprimir : button
+    - btnDescargarPDF : button
+    - btnFinalizar : button
+    --
+    + formVistaComprobanteShow(datosComprobante: array): void
+  }
+
+  class "getVenta" as get_v {
+    + procesarPOST(): void
+    + validarBoton(btn: String): bool
+    + validarSeleccionCliente(id_cliente: int): bool
+    + validarMontoReserva(montoIngresado: double, saldoPendiente: double): bool
+    + validarCantidad(cantidad: int): int
+    + validarCarritoNoVacio(): bool
+    + validarComprobanteCliente(tipoComprobante: String, id_cliente: int, tipo_documento: String): bool
+  }
+
+  class "controlRegistrarVenta" as ctrl {
+    + mostrarSeleccionCliente(): void
+    + buscarCliente(textoBusqueda: String): void
+    + iniciarCobroReserva(id_cliente: int): void
+    + confirmarPagoReserva(id_venta: int, metodo_pago: String, montoIngresado: double): void
+    + solicitarConfirmacionPublicoGeneral(): void
+    + iniciarNuevaVenta(id_cliente: int): void
+    + buscarItem(textoBusqueda: String): void
+    + agregarAlCarrito(id_prod: int, cantidad: int): void
+    + modificarCantidadCarrito(id_prod: int, cantidad: int): void
+    + eliminarItemCarrito(id_prod: int): void
+    + procesarVenta(tipoComprobante: String): void
+    + confirmarTransaccion(metodo_pago: String, montoIngresado: double, totalGeneral: double): void
+    + imprimirComprobante(id_venta: int): void
+    + descargarComprobantePDF(id_venta: int): void
+    + cancelarOperacion(): void
+  }
+
+  f_sel  --|> pant
+  f_cres --|> pant
+  f_cat  --|> pant
+  f_cfin --|> pant
+  f_comp --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "cliente" as m_cli {
+    - id_cliente : int (PK)
+    - tipo_documento : String
+    - documento : String
+    - nombre : String
+    - estado : String
+    --
+    + buscarClientePorDocONombre(textoBusqueda: String): array
+  }
+
+  class "venta" as m_ven {
+    - id_venta : int (PK)
+    - id_cliente : int (FK)
+    - id_usuario : int (FK)
+    - fecha : String
+    - num_comprobante : String
+    - tipo_comprobante : String
+    - total : double
+    - adelanto : double
+    - saldo : double
+    - metodo_pago : String
+    - estado : String
+    --
+    + obtenerReservasPendientes(id_cliente: int): array
+    + registrarPago(id_venta: int, metodo_pago: String, monto: double): bool
+    + actualizarVentaCompletada(id_venta: int): bool
+    + obtenerCorrelativoComprobante(tipo_comprobante: String): String
+    + registrarVenta(id_cliente: int, id_usuario: int, num_comprobante: String, tipo_comprobante: String, total: double, adelanto: double, saldo: double, metodo_pago: String, estado: String): int
+  }
+
+  class "detalle_venta" as m_det {
+    - id_detalle_venta : int (PK)
+    - id_venta : int (FK)
+    - id_prod : int (FK)
+    - cantidad : int
+    - precio_unitario : double
+    - subtotal : double
+    --
+    + obtenerDetalleReserva(id_venta: int): array
+    + registrarDetalleVenta(id_venta: int, id_prod: int, cantidad: int, precio_unitario: double, subtotal: double): bool
+  }
+
+  class "producto" as m_prod {
+    - id_prod : int (PK)
+    - codigo : String
+    - nombre : String
+    - precio_venta : double
+    - stock_fisico : int
+    - stock_separado : int
+    - estado : String
+    --
+    + obtenerProductosDisponibles(): array
+    + obtenerProductosFiltrados(textoBusqueda: String): array
+    + verificarStockProducto(id_prod: int, cantidad: int): int
+    + liberarYDescontarStock(id_prod: int, cantidad: int): bool
+    + separarStockProducto(id_prod: int, cantidad: int): bool
+    + descontarStockFisico(id_prod: int, cantidad: int): bool
+  }
+
+  m_cli  --|> db
+  m_ven  --|> db
+  m_det  --|> db
+  m_prod --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx       --> ctrl      : mostrarSeleccionCliente()
+f_sel     --> get_v     : POST
+f_cres    --> get_v     : POST
+f_cat     --> get_v     : POST
+f_cfin    --> get_v     : POST
+f_comp    --> get_v     : POST
+b_confirm --> get_v     : POST
+get_v     --> ctrl      : delega operación
+get_v     --> b_msg     : viewMensajeSistemaShow()
+ctrl      --> f_sel     : formSeleccionClienteShow()
+ctrl      --> f_cres    : formCobroReservaShow()
+ctrl      --> f_cat     : formCatalogoCarritoShow()
+ctrl      --> f_cfin    : formCobroFinalShow()
+ctrl      --> f_comp    : formVistaComprobanteShow()
+ctrl      --> b_confirm : mensajeConfirmacionShow()
+ctrl      --> b_msg     : viewMensajeSistemaShow()
+ctrl      --> lib_pdf   : generarYDescargarPDF()
+ctrl      --> m_cli
+ctrl      --> m_ven
+ctrl      --> m_det
+ctrl      --> m_prod
+
+@enduml

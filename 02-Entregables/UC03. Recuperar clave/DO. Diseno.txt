@@ -1,0 +1,142 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC03: Recuperar Clave
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  b_msg --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO SEGURIDAD (UC03)
+' ============================================================
+package "Módulo Seguridad" {
+  class "indexRecuperarClave" as idx {
+    + activar(): void
+  }
+
+  class "formBuscarUsuario" as f_buscar {
+    - txtUsername : input[text]
+    - btnBuscarUsuario : button
+    - btnCancelar : button
+    --
+    + formBuscarUsuarioShow(): void
+  }
+
+  class "formPreguntaSecreta" as f_pregunta {
+    - lblPreguntaSecreta : label
+    - txtRespuestaSecreta : input[text]
+    - btnVerificarRespuesta : button
+    - btnCancelar : button
+    --
+    + formPreguntaSecretaShow(pregunta_secreta: String): void
+  }
+
+  class "formNuevaClave" as f_nueva {
+    - txtClaveNueva : input[password]
+    - btnGuardarClave : button
+    - btnCancelar : button
+    --
+    + formNuevaClaveShow(): void
+  }
+
+  class "formLogin" as f_login {
+    - txtUsername : input[text]
+    - txtPassword : input[password]
+    - btnIngresar : button
+    --
+    + formLoginShow(): void
+  }
+
+  class "getRecuperarClave" as get_r {
+    + procesarPOST(): void
+    + validarBoton(btn: String): bool
+    + validarCampoUsername(username: String): bool
+    + validarCampoRespuesta(respuesta_secreta: String): bool
+    + validarLongitudClave(claveNueva: String): bool
+  }
+
+  class "controlRecuperarClave" as ctrl {
+    + mostrarFormularioBuscarUsuario(): void
+    + buscarUsuario(username: String): void
+    + verificarEstadoActivo(estado: String): bool
+    + verificarRespuesta(id_usu: int, respuesta_secreta: String): void
+    + guardarNuevaClave(id_usu: int, claveNueva: String): void
+    + encriptarPassword(claveNueva: String): String
+    + cancelarOperacion(): void
+  }
+
+  f_buscar   --|> pant
+  f_pregunta --|> pant
+  f_nueva    --|> pant
+  f_login    --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "usuario" as m_usu {
+    - id_usu : int (PK)
+    - username : String
+    - password : String
+    - pregunta_secreta : String
+    - respuesta_secreta : String
+    - estado : String
+    --
+    + obtenerUsuarioPorUsername(username: String): array
+    + verificarRespuestaSecreta(id_usu: int, respuesta_secreta: String): int
+    + actualizarPassword(id_usu: int, passwordHash: String): bool
+  }
+
+  m_usu --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx        --> ctrl       : mostrarFormularioBuscarUsuario()
+f_buscar   --> get_r      : POST
+f_pregunta --> get_r      : POST
+f_nueva    --> get_r      : POST
+get_r      --> ctrl       : delega operación
+get_r      --> b_msg      : viewMensajeSistemaShow()
+ctrl       --> f_buscar   : formBuscarUsuarioShow()
+ctrl       --> f_pregunta : formPreguntaSecretaShow()
+ctrl       --> f_nueva    : formNuevaClaveShow()
+ctrl       --> f_login    : formLoginShow()
+ctrl       --> b_msg      : viewMensajeSistemaShow()
+ctrl       --> m_usu
+
+@enduml

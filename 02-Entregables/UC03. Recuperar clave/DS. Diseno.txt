@@ -1,0 +1,301 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC03: Recuperar Clave
+
+actor "Usuario" as usuario
+boundary "formBuscarUsuario" as f_buscar
+boundary "formPreguntaSecreta" as f_pregunta
+boundary "formNuevaClave" as f_nueva
+boundary "formLogin" as f_login
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexRecuperarClave" as idx
+control "getRecuperarClave" as get_r
+control "controlRecuperarClave" as ctrl
+entity "usuario" as m_usu
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+usuario -> idx : activar(): void
+activate idx
+
+idx -> ctrl : mostrarFormularioBuscarUsuario(): void
+activate ctrl
+
+ctrl -> f_buscar : formBuscarUsuarioShow(): void
+activate f_buscar
+f_buscar -> pant : cabeceraShow("Recuperar Clave"): void
+activate pant
+f_buscar -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== PASO 1: BUSCAR USUARIO ===================
+group BUSCAR USUARIO
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_buscar -> get_r : POST(btnCancelar: String)
+    activate get_r
+
+    get_r -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> f_login : formLoginShow(): void
+    activate f_login
+    f_login -> pant : cabeceraShow("Iniciar Sesión"): void
+    activate pant
+    f_login -> pant : pieShow(): void
+    deactivate pant
+    deactivate f_login
+
+    deactivate ctrl
+    deactivate get_r
+  else el usuario presiona btnBuscarUsuario
+    f_buscar -> get_r : POST(username: String, btnBuscarUsuario: String)
+    activate get_r
+
+    get_r -> get_r : validarBoton(btnBuscarUsuario: String): bool
+
+    break si validarBoton() == false
+      get_r -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRecuperarClave.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_r -> get_r : validarCampoUsername(username: String): bool
+
+    break si validarCampoUsername() == false
+      get_r -> b_msg : viewMensajeSistemaShow("Error", "Debe ingresar su nombre de usuario", "indexRecuperarClave.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_r -> ctrl : buscarUsuario(username: String): void
+    activate ctrl
+
+    ctrl -> m_usu : obtenerUsuarioPorUsername(username: String): array
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : datosUsuario
+    deactivate m_usu
+
+    break si datosUsuario es null
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "El usuario ingresado no existe", "indexRecuperarClave.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> ctrl : verificarEstadoActivo(estado: String): bool
+
+    break si verificarEstadoActivo() == false
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "El usuario se encuentra inactivo", "indexRecuperarClave.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> f_pregunta : formPreguntaSecretaShow(pregunta_secreta: String): void
+    activate f_pregunta
+    f_pregunta -> pant : cabeceraShow("Pregunta Secreta"): void
+    activate pant
+    f_pregunta -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_r
+
+    ' =================== PASO 2: VERIFICAR RESPUESTA SECRETA ===================
+    group VERIFICAR PREGUNTA SECRETA
+      alt el usuario presiona btnCancelar (camino negativo 1º)
+        f_pregunta -> get_r : POST(btnCancelar: String)
+        activate get_r
+
+        get_r -> ctrl : cancelarOperacion(): void
+        activate ctrl
+
+        ctrl -> f_login : formLoginShow(): void
+        activate f_login
+        f_login -> pant : cabeceraShow("Iniciar Sesión"): void
+        activate pant
+        f_login -> pant : pieShow(): void
+        deactivate pant
+        deactivate f_login
+
+        deactivate ctrl
+        deactivate get_r
+      else el usuario presiona btnVerificarRespuesta
+        f_pregunta -> get_r : POST(id_usu: int, respuesta_secreta: String, btnVerificarRespuesta: String)
+        activate get_r
+
+        get_r -> get_r : validarBoton(btnVerificarRespuesta: String): bool
+
+        break si validarBoton() == false
+          get_r -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRecuperarClave.php")
+          activate b_msg
+          b_msg -> pant : cabeceraShow("Error"): void
+          activate pant
+          b_msg -> pant : pieShow(): void
+          deactivate pant
+          deactivate b_msg
+        end
+
+        get_r -> get_r : validarCampoRespuesta(respuesta_secreta: String): bool
+
+        break si validarCampoRespuesta() == false
+          get_r -> b_msg : viewMensajeSistemaShow("Error", "Debe ingresar su respuesta secreta", "indexRecuperarClave.php")
+          activate b_msg
+          b_msg -> pant : cabeceraShow("Error"): void
+          activate pant
+          b_msg -> pant : pieShow(): void
+          deactivate pant
+          deactivate b_msg
+        end
+
+        get_r -> ctrl : verificarRespuesta(id_usu: int, respuesta_secreta: String): void
+        activate ctrl
+
+        ctrl -> m_usu : verificarRespuestaSecreta(id_usu: int, respuesta_secreta: String): int
+        activate m_usu
+        m_usu -> db : conectarBD(): void
+        activate db
+        db --> m_usu : conn
+        m_usu -> db : desconectarBD(): void
+        deactivate db
+        m_usu --> ctrl : resultado
+        deactivate m_usu
+
+        break si resultado == 0
+          ctrl -> b_msg : viewMensajeSistemaShow("Error", "La respuesta secreta ingresada es incorrecta", "indexRecuperarClave.php")
+          activate b_msg
+          b_msg -> pant : cabeceraShow("Error"): void
+          activate pant
+          b_msg -> pant : pieShow(): void
+          deactivate pant
+          deactivate b_msg
+        end
+
+        ctrl -> f_nueva : formNuevaClaveShow(): void
+        activate f_nueva
+        f_nueva -> pant : cabeceraShow("Nueva Clave"): void
+        activate pant
+        f_nueva -> pant : pieShow(): void
+        deactivate pant
+
+        deactivate ctrl
+        deactivate get_r
+
+        ' =================== PASO 3: ESTABLECER NUEVA CLAVE ===================
+        group ESTABLECER NUEVA CLAVE
+          alt el usuario presiona btnCancelar (camino negativo 1º)
+            f_nueva -> get_r : POST(btnCancelar: String)
+            activate get_r
+
+            get_r -> ctrl : cancelarOperacion(): void
+            activate ctrl
+
+            ctrl -> f_login : formLoginShow(): void
+            activate f_login
+            f_login -> pant : cabeceraShow("Iniciar Sesión"): void
+            activate pant
+            f_login -> pant : pieShow(): void
+            deactivate pant
+            deactivate f_login
+
+            deactivate ctrl
+            deactivate get_r
+          else el usuario presiona btnGuardarClave
+            f_nueva -> get_r : POST(id_usu: int, claveNueva: String, btnGuardarClave: String)
+            activate get_r
+
+            get_r -> get_r : validarBoton(btnGuardarClave: String): bool
+
+            break si validarBoton() == false
+              get_r -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRecuperarClave.php")
+              activate b_msg
+              b_msg -> pant : cabeceraShow("Error"): void
+              activate pant
+              b_msg -> pant : pieShow(): void
+              deactivate pant
+              deactivate b_msg
+            end
+
+            get_r -> get_r : validarLongitudClave(claveNueva: String): bool
+
+            break si validarLongitudClave() == false
+              get_r -> b_msg : viewMensajeSistemaShow("Error", "La nueva contraseña debe tener al menos 8 caracteres", "indexRecuperarClave.php")
+              activate b_msg
+              b_msg -> pant : cabeceraShow("Error"): void
+              activate pant
+              b_msg -> pant : pieShow(): void
+              deactivate pant
+              deactivate b_msg
+            end
+
+            get_r -> ctrl : guardarNuevaClave(id_usu: int, claveNueva: String): void
+            activate ctrl
+
+            ctrl -> ctrl : encriptarPassword(claveNueva: String): String
+
+            ctrl -> m_usu : actualizarPassword(id_usu: int, passwordEncriptada: String): bool
+            activate m_usu
+            m_usu -> db : conectarBD(): void
+            activate db
+            db --> m_usu : conn
+            m_usu -> db : desconectarBD(): void
+            deactivate db
+            m_usu --> ctrl : confirmacion
+            deactivate m_usu
+
+            ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Contraseña restablecida correctamente", "indexAutenticarUsuario.php")
+            activate b_msg
+            b_msg -> pant : cabeceraShow("Éxito"): void
+            activate pant
+            b_msg -> pant : pieShow(): void
+            deactivate pant
+            deactivate b_msg
+
+            deactivate ctrl
+            deactivate get_r
+          end
+
+          deactivate f_nueva
+        end
+      end
+
+      deactivate f_pregunta
+    end
+  end
+
+  deactivate f_buscar
+end
+
+@enduml

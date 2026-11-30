@@ -1,0 +1,642 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC05: Gestionar Clientes
+
+actor "Vendedor" as vendedor
+boundary "formGestionarCliente" as f_gest
+boundary "formAgregarCliente" as f_add
+boundary "formEditarCliente" as f_edit
+boundary "formHistorialCliente" as f_hist
+boundary "mensajeConfirmacion" as b_confirm
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexGestionarCliente" as idx
+control "getCliente" as get_c
+control "controlGestionarCliente" as ctrl
+entity "cliente" as m_cli
+entity "venta" as m_ven
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+vendedor -> idx : activar(): void
+activate idx
+
+idx -> ctrl : mostrarListado(): void
+activate ctrl
+
+ctrl -> m_cli : obtenerClientesActivos(): array
+activate m_cli
+m_cli -> db : conectarBD(): void
+activate db
+db --> m_cli : conn
+m_cli -> db : desconectarBD(): void
+deactivate db
+m_cli --> ctrl : listadoClientes
+deactivate m_cli
+
+ctrl -> f_gest : formGestionarClienteShow(listadoClientes: array): void
+activate f_gest
+f_gest -> pant : cabeceraShow("Gestión de Clientes"): void
+activate pant
+f_gest -> pant : menuShow(): void
+f_gest -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== RAMA 1: BUSCAR CLIENTE (SIN isset POR DA) ===================
+group BUSCAR CLIENTE
+  f_gest -> get_c : POST(txtBuscador: String, btnBuscar: String)
+  activate get_c
+
+  get_c -> get_c : validarCampoBusqueda(textoBusqueda: String): bool
+
+  break si validarCampoBusqueda() == false
+    get_c -> b_msg : viewMensajeSistemaShow("Error", "Debe ingresar un documento o nombre para buscar", "indexGestionarCliente.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_c -> ctrl : buscarClientes(textoBusqueda: String): void
+  activate ctrl
+
+  ctrl -> m_cli : obtenerClientesFiltrados(textoBusqueda: String): array
+  activate m_cli
+  m_cli -> db : conectarBD(): void
+  activate db
+  db --> m_cli : conn
+  m_cli -> db : desconectarBD(): void
+  deactivate db
+  m_cli --> ctrl : listadoFiltrado
+  deactivate m_cli
+
+  ctrl -> f_gest : formGestionarClienteShow(listadoFiltrado: array, textoBusqueda: String): void
+  f_gest -> pant : cabeceraShow("Gestión de Clientes"): void
+  activate pant
+  f_gest -> pant : menuShow(): void
+  f_gest -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_c
+end
+
+' =================== RAMA 2: AGREGAR CLIENTE ===================
+group AGREGAR CLIENTE
+  f_gest -> get_c : POST(btnNuevoCliente: String)
+  activate get_c
+
+  get_c -> get_c : validarBoton(btnNuevoCliente: String): bool
+
+  break si validarBoton() == false
+    get_c -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarCliente.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_c -> ctrl : mostrarFormularioAgregar(): void
+  activate ctrl
+
+  ctrl -> f_add : formAgregarClienteShow(): void
+  activate f_add
+  f_add -> pant : cabeceraShow("Nuevo Cliente"): void
+  activate pant
+  f_add -> pant : menuShow(): void
+  f_add -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_c
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_add -> get_c : POST(btnCancelar: String)
+    activate get_c
+
+    get_c -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> ctrl : mostrarListado(): void
+    ctrl -> m_cli : obtenerClientesActivos(): array
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : listadoClientes
+    deactivate m_cli
+
+    ctrl -> f_gest : formGestionarClienteShow(listadoClientes: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Clientes"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_c
+  else el usuario presiona btnGuardarNuevo
+    f_add -> get_c : POST(tipo_documento: String, documento: String, nombre: String, telefono: String, correo: String, direccion: String, btnGuardarNuevo: String)
+    activate get_c
+
+    get_c -> get_c : validarBoton(btnGuardarNuevo: String): bool
+
+    break si validarBoton() == false
+      get_c -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarCliente.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_c -> get_c : validarCampos(tipo_documento: String, documento: String, nombre: String): int
+
+    break si validarCampos() == 0
+      get_c -> b_msg : viewMensajeSistemaShow("Error", "El tipo de documento, número de documento y nombre son obligatorios", "indexGestionarCliente.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_c -> get_c : validarFormatoDocumento(tipo_documento: String, documento: String): bool
+
+    break si validarFormatoDocumento() == false
+      get_c -> b_msg : viewMensajeSistemaShow("Error", "El DNI debe tener 8 dígitos o el RUC 11 dígitos", "indexGestionarCliente.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_c -> ctrl : agregarCliente(tipo_documento: String, documento: String, nombre: String, telefono: String, correo: String, direccion: String): void
+    activate ctrl
+
+    ctrl -> m_cli : verificarDocumentoDuplicado(documento: String): int
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : resultado
+    deactivate m_cli
+
+    break si resultado != 0
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "Ya existe un cliente registrado con ese número de documento", "indexGestionarCliente.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> m_cli : registrarCliente(tipo_documento: String, documento: String, nombre: String, telefono: String, correo: String, direccion: String): int
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : id_cliente
+    deactivate m_cli
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Cliente registrado correctamente", "indexGestionarCliente.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> m_cli : obtenerClientesActivos(): array
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : listadoClientes
+    deactivate m_cli
+
+    ctrl -> f_gest : formGestionarClienteShow(listadoClientes: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Clientes"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_c
+  end
+
+  deactivate f_add
+end
+
+' =================== RAMA 3: EDITAR CLIENTE ===================
+group EDITAR CLIENTE
+  f_gest -> get_c : POST(id_cliente: int, btnEditarCliente: String)
+  activate get_c
+
+  get_c -> get_c : validarBoton(btnEditarCliente: String): bool
+
+  break si validarBoton() == false
+    get_c -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarCliente.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_c -> ctrl : mostrarFormularioEditar(id_cliente: int): void
+  activate ctrl
+
+  ctrl -> m_cli : obtenerDatosCliente(id_cliente: int): array
+  activate m_cli
+  m_cli -> db : conectarBD(): void
+  activate db
+  db --> m_cli : conn
+  m_cli -> db : desconectarBD(): void
+  deactivate db
+  m_cli --> ctrl : datosCliente
+  deactivate m_cli
+
+  break si datosCliente es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "El cliente solicitado no existe", "indexGestionarCliente.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> f_edit : formEditarClienteShow(datosCliente: array): void
+  activate f_edit
+  f_edit -> pant : cabeceraShow("Editar Cliente"): void
+  activate pant
+  f_edit -> pant : menuShow(): void
+  f_edit -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_c
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_edit -> get_c : POST(btnCancelar: String)
+    activate get_c
+
+    get_c -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> ctrl : mostrarListado(): void
+    ctrl -> m_cli : obtenerClientesActivos(): array
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : listadoClientes
+    deactivate m_cli
+
+    ctrl -> f_gest : formGestionarClienteShow(listadoClientes: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Clientes"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_c
+  else el usuario presiona btnGuardarCambios
+    f_edit -> get_c : POST(id_cliente: int, nombre: String, telefono: String, correo: String, direccion: String, btnGuardarCambios: String)
+    activate get_c
+
+    get_c -> get_c : validarBoton(btnGuardarCambios: String): bool
+
+    break si validarBoton() == false
+      get_c -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarCliente.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_c -> get_c : validarCamposEdicion(nombre: String): int
+
+    break si validarCamposEdicion() == 0
+      get_c -> b_msg : viewMensajeSistemaShow("Error", "El nombre o razón social es obligatorio", "indexGestionarCliente.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_c -> ctrl : editarCliente(id_cliente: int, nombre: String, telefono: String, correo: String, direccion: String): void
+    activate ctrl
+
+    ctrl -> m_cli : actualizarCliente(id_cliente: int, nombre: String, telefono: String, correo: String, direccion: String): bool
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : confirmacion
+    deactivate m_cli
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Datos del cliente actualizados correctamente", "indexGestionarCliente.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> m_cli : obtenerClientesActivos(): array
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : listadoClientes
+    deactivate m_cli
+
+    ctrl -> f_gest : formGestionarClienteShow(listadoClientes: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Clientes"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_c
+  end
+
+  deactivate f_edit
+end
+
+' =================== RAMA 4: ELIMINAR CLIENTE ===================
+group ELIMINAR CLIENTE
+  f_gest -> get_c : POST(id_cliente: int, btnEliminarCliente: String)
+  activate get_c
+
+  get_c -> get_c : validarBoton(btnEliminarCliente: String): bool
+
+  break si validarBoton() == false
+    get_c -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarCliente.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_c -> ctrl : confirmarEliminacion(id_cliente: int): void
+  activate ctrl
+
+  ctrl -> b_confirm : mensajeConfirmacionShow("¿Está seguro de eliminar este cliente?", id_cliente, "getCliente.php"): void
+  activate b_confirm
+  b_confirm -> pant : cabeceraShow("Confirmación"): void
+  activate pant
+  b_confirm -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_c
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    b_confirm -> get_c : POST(btnCancelar: String)
+    activate get_c
+
+    get_c -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> ctrl : mostrarListado(): void
+    ctrl -> m_cli : obtenerClientesActivos(): array
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : listadoClientes
+    deactivate m_cli
+
+    ctrl -> f_gest : formGestionarClienteShow(listadoClientes: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Clientes"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_c
+    deactivate b_confirm
+  else el usuario presiona btnAceptar
+    b_confirm -> get_c : POST(id_cliente: int, btnAceptar: String)
+    activate get_c
+    deactivate b_confirm
+
+    get_c -> get_c : validarBoton(btnAceptar: String): bool
+
+    break si validarBoton() == false
+      get_c -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarCliente.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_c -> ctrl : eliminarCliente(id_cliente: int): void
+    activate ctrl
+
+    ctrl -> m_cli : verificarExistenciaActiva(id_cliente: int): int
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : resultado
+    deactivate m_cli
+
+    break si resultado == 0
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "El cliente solicitado no existe", "indexGestionarCliente.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> m_ven : contarVentasCliente(id_cliente: int): int
+    activate m_ven
+    m_ven -> db : conectarBD(): void
+    activate db
+    db --> m_ven : conn
+    m_ven -> db : desconectarBD(): void
+    deactivate db
+    m_ven --> ctrl : totalVentas
+    deactivate m_ven
+
+    break si totalVentas > 0
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "No se puede eliminar el cliente porque tiene ventas asociadas", "indexGestionarCliente.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> m_cli : desactivarCliente(id_cliente: int): bool
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : confirmacion
+    deactivate m_cli
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Cliente eliminado correctamente", "indexGestionarCliente.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> m_cli : obtenerClientesActivos(): array
+    activate m_cli
+    m_cli -> db : conectarBD(): void
+    activate db
+    db --> m_cli : conn
+    m_cli -> db : desconectarBD(): void
+    deactivate db
+    m_cli --> ctrl : listadoClientes
+    deactivate m_cli
+
+    ctrl -> f_gest : formGestionarClienteShow(listadoClientes: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Clientes"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_c
+  end
+end
+
+' =================== RAMA 5: VER HISTORIAL DE COMPRAS ===================
+group VER HISTORIAL DE COMPRAS
+  f_gest -> get_c : POST(id_cliente: int, btnHistorialCliente: String)
+  activate get_c
+
+  get_c -> get_c : validarBoton(btnHistorialCliente: String): bool
+
+  break si validarBoton() == false
+    get_c -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarCliente.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_c -> ctrl : verHistorialCliente(id_cliente: int): void
+  activate ctrl
+
+  ctrl -> m_ven : obtenerHistorialCliente(id_cliente: int): array
+  activate m_ven
+  m_ven -> db : conectarBD(): void
+  activate db
+  db --> m_ven : conn
+  m_ven -> db : desconectarBD(): void
+  deactivate db
+  m_ven --> ctrl : historialCompras
+  deactivate m_ven
+
+  ctrl -> f_hist : formHistorialClienteShow(historialCompras: array): void
+  activate f_hist
+  f_hist -> pant : cabeceraShow("Historial de Compras"): void
+  activate pant
+  f_hist -> pant : menuShow(): void
+  f_hist -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_c
+
+  f_hist -> get_c : POST(btnCerrar: String)
+  activate get_c
+
+  get_c -> ctrl : cancelarOperacion(): void
+  activate ctrl
+
+  ctrl -> ctrl : mostrarListado(): void
+  ctrl -> m_cli : obtenerClientesActivos(): array
+  activate m_cli
+  m_cli -> db : conectarBD(): void
+  activate db
+  db --> m_cli : conn
+  m_cli -> db : desconectarBD(): void
+  deactivate db
+  m_cli --> ctrl : listadoClientes
+  deactivate m_cli
+
+  ctrl -> f_gest : formGestionarClienteShow(listadoClientes: array): void
+  f_gest -> pant : cabeceraShow("Gestión de Clientes"): void
+  activate pant
+  f_gest -> pant : menuShow(): void
+  f_gest -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_c
+  deactivate f_hist
+end
+
+deactivate f_gest
+
+@enduml

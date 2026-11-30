@@ -72,7 +72,6 @@ class "CI_MensajeSistema" as b_msg <<Frontera>> {
 class "CC_GestionarProveedorController" as ctrl <<Controlador>> {
   + validarBtnGestionarProveedores()
   + validarBoton()
-  + validarRolEncargadoAlmacen()
   + buscarProveedores()
   + validarCampoBusqueda()
   + validarBtnNuevoProveedor()

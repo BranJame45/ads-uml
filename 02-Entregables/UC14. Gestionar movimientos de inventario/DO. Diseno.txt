@@ -1,0 +1,152 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC14: Gestionar Movimientos de Inventario
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  b_msg --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO ALMACÉN (UC14)
+' ============================================================
+package "Módulo Almacén" {
+  class "indexGestionarMovimientos" as idx {
+    + activar(): void
+  }
+
+  class "formGestionarMovimientos" as f_mov {
+    - listadoMovimientos : table
+    - cboTipoMovimiento : select
+    - txtItem : input[text]
+    - txtFechaInicio : input[text]
+    - txtFechaFin : input[text]
+    - btnFiltrar : button
+    - btnVerDetalle : button
+    - btnAnularMovimiento : button
+    --
+    + formGestionarMovimientosShow(listadoMovimientos: array): void
+  }
+
+  class "formDetalleMovimiento" as f_det {
+    - datosMovimiento : table
+    - kardexItem : table
+    - btnCerrar : button
+    --
+    + formDetalleMovimientoShow(datosMovimiento: array, kardexItem: array): void
+  }
+
+  class "formAnularMovimiento" as f_anul {
+    - datosAnulacion : table
+    - txtMotivoAnulacion : textarea
+    - btnConfirmarAnulacion : button
+    - btnCancelar : button
+    --
+    + formAnularMovimientoShow(datosAnulacion: array): void
+  }
+
+  class "getMovimiento" as get_m {
+    + procesarPOST(): void
+    + validarBoton(btn: String): bool
+    + validarMotivoAnulacion(motivo_anulacion: String): bool
+  }
+
+  class "controlGestionarMovimientos" as ctrl {
+    + mostrarListado(): void
+    + filtrarMovimientos(tipo: String, item: String, fechaInicio: String, fechaFin: String): void
+    + verDetalleMovimiento(id_movimiento: int): void
+    + mostrarFormularioAnulacion(id_movimiento: int): void
+    + anularMovimiento(id_movimiento: int, id_usuario: int, motivo_anulacion: String): void
+    + cancelarOperacion(): void
+  }
+
+  f_mov  --|> pant
+  f_det  --|> pant
+  f_anul --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "movimiento_inventario" as m_mov {
+    - id_movimiento : int (PK)
+    - id_prod : int (FK)
+    - id_usuario : int (FK)
+    - fecha : String
+    - tipo_movimiento : String
+    - referencia_origen : String
+    - cantidad : double
+    - stock_resultante : double
+    - motivo_anulacion : String
+    - estado : String
+    --
+    + obtenerMovimientos(): array
+    + obtenerMovimientosFiltrados(tipo: String, item: String, fechaInicio: String, fechaFin: String): array
+    + obtenerDetalleMovimiento(id_movimiento: int): array
+    + obtenerKardexItem(id_prod: int): array
+    + obtenerDatosAnulacion(id_movimiento: int): array
+    + anularMovimiento(id_movimiento: int, id_usuario: int, motivo_anulacion: String): bool
+  }
+
+  class "producto" as m_prod {
+    - id_prod : int (PK)
+    - nombre : String
+    - stock_fisico : int
+    --
+    + descontarStockFisico(id_prod: int, cantidad: double): bool
+    + sumarStockFisico(id_prod: int, cantidad: double): bool
+  }
+
+  m_mov  --|> db
+  m_prod --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx    --> ctrl   : mostrarListado()
+f_mov  --> get_m  : POST
+f_det  --> get_m  : POST
+f_anul --> get_m  : POST
+get_m  --> ctrl   : delega operación
+get_m  --> b_msg  : viewMensajeSistemaShow()
+ctrl   --> f_mov  : formGestionarMovimientosShow()
+ctrl   --> f_det  : formDetalleMovimientoShow()
+ctrl   --> f_anul : formAnularMovimientoShow()
+ctrl   --> b_msg  : viewMensajeSistemaShow()
+ctrl   --> m_mov
+ctrl   --> m_prod
+
+@enduml

@@ -1,0 +1,538 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC08: Gestionar Proveedores
+
+actor "Encargado de Almacén" as encargado
+boundary "formGestionarProveedor" as f_gest
+boundary "formAgregarProveedor" as f_add
+boundary "formEditarProveedor" as f_edit
+boundary "mensajeConfirmacion" as b_confirm
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexGestionarProveedor" as idx
+control "getProveedor" as get_p
+control "controlGestionarProveedor" as ctrl
+entity "proveedor" as m_prov
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+encargado -> idx : activar(): void
+activate idx
+
+idx -> ctrl : mostrarListado(): void
+activate ctrl
+
+ctrl -> m_prov : obtenerProveedoresActivos(): array
+activate m_prov
+m_prov -> db : conectarBD(): void
+activate db
+db --> m_prov : conn
+m_prov -> db : desconectarBD(): void
+deactivate db
+m_prov --> ctrl : listadoProveedores
+deactivate m_prov
+
+ctrl -> f_gest : formGestionarProveedorShow(listadoProveedores: array): void
+activate f_gest
+f_gest -> pant : cabeceraShow("Gestión de Proveedores"): void
+activate pant
+f_gest -> pant : menuShow(): void
+f_gest -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== RAMA 1: BUSCAR PROVEEDOR (SIN isset POR DA) ===================
+group BUSCAR PROVEEDOR
+  f_gest -> get_p : POST(txtBuscador: String, btnBuscar: String)
+  activate get_p
+
+  get_p -> get_p : validarCampoBusqueda(textoBusqueda: String): bool
+
+  break si validarCampoBusqueda() == false
+    get_p -> b_msg : viewMensajeSistemaShow("Error", "Debe ingresar una razón social o RUC para buscar", "indexGestionarProveedor.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_p -> ctrl : buscarProveedores(textoBusqueda: String): void
+  activate ctrl
+
+  ctrl -> m_prov : obtenerProveedoresFiltrados(textoBusqueda: String): array
+  activate m_prov
+  m_prov -> db : conectarBD(): void
+  activate db
+  db --> m_prov : conn
+  m_prov -> db : desconectarBD(): void
+  deactivate db
+  m_prov --> ctrl : listadoFiltrado
+  deactivate m_prov
+
+  ctrl -> f_gest : formGestionarProveedorShow(listadoFiltrado: array, textoBusqueda: String): void
+  f_gest -> pant : cabeceraShow("Gestión de Proveedores"): void
+  activate pant
+  f_gest -> pant : menuShow(): void
+  f_gest -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_p
+end
+
+' =================== RAMA 2: AGREGAR PROVEEDOR ===================
+group AGREGAR PROVEEDOR
+  f_gest -> get_p : POST(btnNuevoProveedor: String)
+  activate get_p
+
+  get_p -> get_p : validarBoton(btnNuevoProveedor: String): bool
+
+  break si validarBoton() == false
+    get_p -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarProveedor.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_p -> ctrl : mostrarFormularioAgregar(): void
+  activate ctrl
+
+  ctrl -> f_add : formAgregarProveedorShow(): void
+  activate f_add
+  f_add -> pant : cabeceraShow("Nuevo Proveedor"): void
+  activate pant
+  f_add -> pant : menuShow(): void
+  f_add -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_p
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_add -> get_p : POST(btnCancelar: String)
+    activate get_p
+
+    get_p -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> ctrl : mostrarListado(): void
+    ctrl -> m_prov : obtenerProveedoresActivos(): array
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : listadoProveedores
+    deactivate m_prov
+
+    ctrl -> f_gest : formGestionarProveedorShow(listadoProveedores: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Proveedores"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_p
+  else el usuario presiona btnGuardarNuevo
+    f_add -> get_p : POST(razon_social: String, ruc: String, telefono: String, correo: String, direccion: String, btnGuardarNuevo: String)
+    activate get_p
+
+    get_p -> get_p : validarBoton(btnGuardarNuevo: String): bool
+
+    break si validarBoton() == false
+      get_p -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarProveedor.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_p -> get_p : validarCampos(razon_social: String, ruc: String, telefono: String, correo: String, direccion: String): int
+
+    break si validarCampos() == 0
+      get_p -> b_msg : viewMensajeSistemaShow("Error", "La razón social, RUC, teléfono, correo y dirección son obligatorios", "indexGestionarProveedor.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_p -> ctrl : agregarProveedor(razon_social: String, ruc: String, telefono: String, correo: String, direccion: String): void
+    activate ctrl
+
+    ctrl -> m_prov : verificarRucDuplicado(ruc: String): int
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : resultado
+    deactivate m_prov
+
+    break si resultado != 0
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "Ya existe un proveedor registrado con ese RUC", "indexGestionarProveedor.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> m_prov : registrarProveedor(razon_social: String, ruc: String, telefono: String, correo: String, direccion: String): int
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : id_prov
+    deactivate m_prov
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Proveedor registrado correctamente", "indexGestionarProveedor.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> m_prov : obtenerProveedoresActivos(): array
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : listadoProveedores
+    deactivate m_prov
+
+    ctrl -> f_gest : formGestionarProveedorShow(listadoProveedores: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Proveedores"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_p
+  end
+
+  deactivate f_add
+end
+
+' =================== RAMA 3: EDITAR PROVEEDOR ===================
+group EDITAR PROVEEDOR
+  f_gest -> get_p : POST(id_prov: int, btnEditarProveedor: String)
+  activate get_p
+
+  get_p -> get_p : validarBoton(btnEditarProveedor: String): bool
+
+  break si validarBoton() == false
+    get_p -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarProveedor.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_p -> ctrl : mostrarFormularioEditar(id_prov: int): void
+  activate ctrl
+
+  ctrl -> m_prov : obtenerDatosProveedor(id_prov: int): array
+  activate m_prov
+  m_prov -> db : conectarBD(): void
+  activate db
+  db --> m_prov : conn
+  m_prov -> db : desconectarBD(): void
+  deactivate db
+  m_prov --> ctrl : datosProveedor
+  deactivate m_prov
+
+  break si datosProveedor es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "El proveedor solicitado no existe", "indexGestionarProveedor.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> f_edit : formEditarProveedorShow(datosProveedor: array): void
+  activate f_edit
+  f_edit -> pant : cabeceraShow("Editar Proveedor"): void
+  activate pant
+  f_edit -> pant : menuShow(): void
+  f_edit -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_p
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_edit -> get_p : POST(btnCancelar: String)
+    activate get_p
+
+    get_p -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> ctrl : mostrarListado(): void
+    ctrl -> m_prov : obtenerProveedoresActivos(): array
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : listadoProveedores
+    deactivate m_prov
+
+    ctrl -> f_gest : formGestionarProveedorShow(listadoProveedores: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Proveedores"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_p
+  else el usuario presiona btnGuardarCambios
+    f_edit -> get_p : POST(id_prov: int, razon_social: String, telefono: String, correo: String, direccion: String, btnGuardarCambios: String)
+    activate get_p
+
+    get_p -> get_p : validarBoton(btnGuardarCambios: String): bool
+
+    break si validarBoton() == false
+      get_p -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarProveedor.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_p -> get_p : validarCamposEdicion(razon_social: String, telefono: String, correo: String, direccion: String): int
+
+    break si validarCamposEdicion() == 0
+      get_p -> b_msg : viewMensajeSistemaShow("Error", "La razón social, teléfono, correo y dirección son obligatorios", "indexGestionarProveedor.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_p -> ctrl : editarProveedor(id_prov: int, razon_social: String, telefono: String, correo: String, direccion: String): void
+    activate ctrl
+
+    ctrl -> m_prov : actualizarProveedor(id_prov: int, razon_social: String, telefono: String, correo: String, direccion: String): bool
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : confirmacion
+    deactivate m_prov
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Datos del proveedor actualizados correctamente", "indexGestionarProveedor.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> m_prov : obtenerProveedoresActivos(): array
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : listadoProveedores
+    deactivate m_prov
+
+    ctrl -> f_gest : formGestionarProveedorShow(listadoProveedores: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Proveedores"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_p
+  end
+
+  deactivate f_edit
+end
+
+' =================== RAMA 4: ELIMINAR PROVEEDOR ===================
+group ELIMINAR PROVEEDOR
+  f_gest -> get_p : POST(id_prov: int, btnEliminarProveedor: String)
+  activate get_p
+
+  get_p -> get_p : validarBoton(btnEliminarProveedor: String): bool
+
+  break si validarBoton() == false
+    get_p -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarProveedor.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_p -> ctrl : confirmarEliminacion(id_prov: int): void
+  activate ctrl
+
+  ctrl -> b_confirm : mensajeConfirmacionShow("¿Está seguro de eliminar este proveedor?", id_prov, "getProveedor.php"): void
+  activate b_confirm
+  b_confirm -> pant : cabeceraShow("Confirmación"): void
+  activate pant
+  b_confirm -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_p
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    b_confirm -> get_p : POST(btnCancelar: String)
+    activate get_p
+
+    get_p -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> ctrl : mostrarListado(): void
+    ctrl -> m_prov : obtenerProveedoresActivos(): array
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : listadoProveedores
+    deactivate m_prov
+
+    ctrl -> f_gest : formGestionarProveedorShow(listadoProveedores: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Proveedores"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_p
+    deactivate b_confirm
+  else el usuario presiona btnAceptar
+    b_confirm -> get_p : POST(id_prov: int, btnAceptar: String)
+    activate get_p
+    deactivate b_confirm
+
+    get_p -> get_p : validarBoton(btnAceptar: String): bool
+
+    break si validarBoton() == false
+      get_p -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarProveedor.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_p -> ctrl : eliminarProveedor(id_prov: int): void
+    activate ctrl
+
+    ctrl -> m_prov : verificarExistenciaActiva(id_prov: int): int
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : resultado
+    deactivate m_prov
+
+    break si resultado == 0
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "El proveedor solicitado no existe", "indexGestionarProveedor.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> m_prov : desactivarProveedor(id_prov: int): bool
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : confirmacion
+    deactivate m_prov
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Proveedor eliminado (inhabilitado) correctamente", "indexGestionarProveedor.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> m_prov : obtenerProveedoresActivos(): array
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : listadoProveedores
+    deactivate m_prov
+
+    ctrl -> f_gest : formGestionarProveedorShow(listadoProveedores: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Proveedores"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_p
+  end
+end
+
+deactivate f_gest
+
+@enduml

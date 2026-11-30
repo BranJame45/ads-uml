@@ -75,7 +75,6 @@ class "CI_MensajeSistema" as b_msg <<Frontera>> {
 class "CC_GestionarInsumoController" as ctrl <<Controlador>> {
   + validarBtnGestionarInsumos()
   + validarBoton()
-  + validarRolEncargadoAlmacen()
   + buscarInsumos()
   + validarCampoBusqueda()
   + validarBtnNuevoInsumo()

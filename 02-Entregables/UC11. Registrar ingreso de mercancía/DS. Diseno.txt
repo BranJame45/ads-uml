@@ -1,0 +1,424 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC11: Registrar Ingreso de Mercancía
+
+actor "Encargado de Almacén" as encargado
+boundary "formGestionarIngreso" as f_gest
+boundary "formDetalleIngreso" as f_det
+boundary "formRegistrarIngreso" as f_reg
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexRegistrarIngreso" as idx
+control "getIngreso" as get_i
+control "controlRegistrarIngreso" as ctrl
+entity "ingreso_mercancia" as m_ing
+entity "detalle_ingreso" as m_det
+entity "proveedor" as m_prov
+entity "producto" as m_prod
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+encargado -> idx : activar(): void
+activate idx
+
+idx -> ctrl : mostrarHistorial(): void
+activate ctrl
+
+ctrl -> m_ing : obtenerHistorialIngresos(): array
+activate m_ing
+m_ing -> db : conectarBD(): void
+activate db
+db --> m_ing : conn
+m_ing -> db : desconectarBD(): void
+deactivate db
+m_ing --> ctrl : historialIngresos
+deactivate m_ing
+
+ctrl -> f_gest : formGestionarIngresoShow(historialIngresos: array): void
+activate f_gest
+f_gest -> pant : cabeceraShow("Gestión de Ingresos de Mercancía"): void
+activate pant
+f_gest -> pant : menuShow(): void
+f_gest -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== RAMA 1: VER DETALLE DE INGRESO ===================
+group VER DETALLE DE INGRESO
+  f_gest -> get_i : POST(id_ingreso: int, btnVerDetalle: String)
+  activate get_i
+
+  get_i -> get_i : validarBoton(btnVerDetalle: String): bool
+
+  break si validarBoton() == false
+    get_i -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarIngreso.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_i -> ctrl : verDetalleIngreso(id_ingreso: int): void
+  activate ctrl
+
+  ctrl -> m_det : obtenerDetalleIngreso(id_ingreso: int): array
+  activate m_det
+  m_det -> db : conectarBD(): void
+  activate db
+  db --> m_det : conn
+  m_det -> db : desconectarBD(): void
+  deactivate db
+  m_det --> ctrl : detalleIngreso
+  deactivate m_det
+
+  break si detalleIngreso está vacía
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "El ingreso seleccionado no existe", "indexRegistrarIngreso.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> f_det : formDetalleIngresoShow(detalleIngreso: array): void
+  activate f_det
+  f_det -> pant : cabeceraShow("Detalle de Ingreso"): void
+  activate pant
+  f_det -> pant : menuShow(): void
+  f_det -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_i
+
+  f_det -> get_i : POST(btnCerrar: String)
+  activate get_i
+
+  get_i -> ctrl : cancelarOperacion(): void
+  activate ctrl
+
+  ctrl -> ctrl : mostrarHistorial(): void
+  ctrl -> m_ing : obtenerHistorialIngresos(): array
+  activate m_ing
+  m_ing -> db : conectarBD(): void
+  activate db
+  db --> m_ing : conn
+  m_ing -> db : desconectarBD(): void
+  deactivate db
+  m_ing --> ctrl : historialIngresos
+  deactivate m_ing
+
+  ctrl -> f_gest : formGestionarIngresoShow(historialIngresos: array): void
+  f_gest -> pant : cabeceraShow("Gestión de Ingresos de Mercancía"): void
+  activate pant
+  f_gest -> pant : menuShow(): void
+  f_gest -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_i
+  deactivate f_det
+end
+
+' =================== RAMA 2: NUEVO INGRESO DE MERCANCÍA ===================
+group NUEVO INGRESO DE MERCANCÍA
+  f_gest -> get_i : POST(btnNuevoIngreso: String)
+  activate get_i
+
+  get_i -> get_i : validarBoton(btnNuevoIngreso: String): bool
+
+  break si validarBoton() == false
+    get_i -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarIngreso.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_i -> ctrl : mostrarFormularioIngreso(): void
+  activate ctrl
+
+  ctrl -> m_prod : obtenerItemsActivos(): array
+  activate m_prod
+  m_prod -> db : conectarBD(): void
+  activate db
+  db --> m_prod : conn
+  m_prod -> db : desconectarBD(): void
+  deactivate db
+  m_prod --> ctrl : listadoItems
+  deactivate m_prod
+
+  ctrl -> f_reg : formRegistrarIngresoShow(listadoItems: array): void
+  activate f_reg
+  f_reg -> pant : cabeceraShow("Nuevo Ingreso de Mercancía"): void
+  activate pant
+  f_reg -> pant : menuShow(): void
+  f_reg -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_i
+
+  ' --- SUB-RAMA 2.1: BUSCAR PROVEEDOR (SIN isset POR DA) ---
+  group BUSCAR PROVEEDOR
+    f_reg -> get_i : POST(txtBuscarProveedor: String, btnBuscarProveedor: String)
+    activate get_i
+
+    get_i -> ctrl : buscarProveedor(textoBusqueda: String): void
+    activate ctrl
+
+    ctrl -> m_prov : obtenerProveedoresFiltrados(textoBusqueda: String): array
+    activate m_prov
+    m_prov -> db : conectarBD(): void
+    activate db
+    db --> m_prov : conn
+    m_prov -> db : desconectarBD(): void
+    deactivate db
+    m_prov --> ctrl : listadoProveedores
+    deactivate m_prov
+
+    break si listadoProveedores está vacía
+      ctrl -> b_msg : viewMensajeSistemaShow("Aviso", "Proveedor no encontrado", "indexRegistrarIngreso.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Aviso"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> f_reg : formRegistrarIngresoShow(datosProveedor: array): void
+    f_reg -> pant : cabeceraShow("Nuevo Ingreso de Mercancía"): void
+    activate pant
+    f_reg -> pant : menuShow(): void
+    f_reg -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_i
+  end
+
+  ' --- SUB-RAMA 2.2: AGREGAR ÍTEM AL DETALLE ---
+  group AGREGAR ÍTEM AL DETALLE
+    f_reg -> get_i : POST(id_prod: int, cantidad: double, costo_unitario: double, btnAgregarItem: String)
+    activate get_i
+
+    get_i -> get_i : validarBoton(btnAgregarItem: String): bool
+
+    break si validarBoton() == false
+      get_i -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarIngreso.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_i -> get_i : validarCantidadYCosto(cantidad: double, costo_unitario: double): bool
+
+    break si validarCantidadYCosto() == false
+      get_i -> b_msg : viewMensajeSistemaShow("Error", "La cantidad y el costo unitario deben ser mayores a cero", "indexRegistrarIngreso.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_i -> ctrl : agregarItemDetalle(id_prod: int, cantidad: double, costo_unitario: double): void
+    activate ctrl
+
+    ctrl -> f_reg : formRegistrarIngresoShow(detalleActualizado: array): void
+    f_reg -> pant : cabeceraShow("Nuevo Ingreso de Mercancía"): void
+    activate pant
+    f_reg -> pant : menuShow(): void
+    f_reg -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_i
+  end
+
+  ' --- SUB-RAMA 2.3: ELIMINAR ÍTEM DEL DETALLE ---
+  group ELIMINAR ÍTEM DEL DETALLE
+    f_reg -> get_i : POST(id_prod: int, btnEliminarItem: String)
+    activate get_i
+
+    get_i -> get_i : validarBoton(btnEliminarItem: String): bool
+
+    break si validarBoton() == false
+      get_i -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarIngreso.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_i -> ctrl : eliminarItemDetalle(id_prod: int): void
+    activate ctrl
+
+    ctrl -> f_reg : formRegistrarIngresoShow(detalleActualizado: array): void
+    f_reg -> pant : cabeceraShow("Nuevo Ingreso de Mercancía"): void
+    activate pant
+    f_reg -> pant : menuShow(): void
+    f_reg -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_i
+  end
+
+  ' --- SUB-RAMA 2.4: CANCELAR O CONFIRMAR INGRESO ---
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_reg -> get_i : POST(btnCancelar: String)
+    activate get_i
+
+    get_i -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> ctrl : mostrarHistorial(): void
+    ctrl -> m_ing : obtenerHistorialIngresos(): array
+    activate m_ing
+    m_ing -> db : conectarBD(): void
+    activate db
+    db --> m_ing : conn
+    m_ing -> db : desconectarBD(): void
+    deactivate db
+    m_ing --> ctrl : historialIngresos
+    deactivate m_ing
+
+    ctrl -> f_gest : formGestionarIngresoShow(historialIngresos: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Ingresos de Mercancía"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_i
+  else el usuario presiona btnConfirmarIngreso
+    f_reg -> get_i : POST(id_prov: int, num_comprobante_prov: String, btnConfirmarIngreso: String)
+    activate get_i
+
+    get_i -> get_i : validarBoton(btnConfirmarIngreso: String): bool
+
+    break si validarBoton() == false
+      get_i -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarIngreso.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_i -> get_i : validarDatosIngreso(id_prov: int, num_comprobante_prov: String, detalle: array): bool
+
+    break si validarDatosIngreso() == false
+      get_i -> b_msg : viewMensajeSistemaShow("Error", "Debe seleccionar un proveedor, ingresar comprobante y agregar al menos un ítem", "indexRegistrarIngreso.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_i -> ctrl : confirmarIngreso(id_prov: int, id_usuario: int, num_comprobante_prov: String): void
+    activate ctrl
+
+    ctrl -> m_ing : obtenerCorrelativoIngreso(): int
+    activate m_ing
+    m_ing -> db : conectarBD(): void
+    activate db
+    db --> m_ing : conn
+    m_ing -> db : desconectarBD(): void
+    deactivate db
+    m_ing --> ctrl : num_ingreso
+    deactivate m_ing
+
+    ctrl -> m_ing : registrarIngreso(id_prov: int, id_usuario: int, num_ingreso: int, num_comprobante_prov: String, costo_total: double): int
+    activate m_ing
+    m_ing -> db : conectarBD(): void
+    activate db
+    db --> m_ing : conn
+    m_ing -> db : desconectarBD(): void
+    deactivate db
+    m_ing --> ctrl : id_ingreso
+    deactivate m_ing
+
+    ctrl -> m_det : registrarDetalleIngreso(id_ingreso: int, id_prod: int, cantidad: double, costo_unitario: double, subtotal: double): bool
+    activate m_det
+    m_det -> db : conectarBD(): void
+    activate db
+    db --> m_det : conn
+    m_det -> db : desconectarBD(): void
+    deactivate db
+    m_det --> ctrl : confirmacionDetalle
+    deactivate m_det
+
+    ctrl -> m_prod : sumarStockFisico(id_prod: int, cantidad: double): bool
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : confirmacionStock
+    deactivate m_prod
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Ingreso de mercancía registrado correctamente", "indexRegistrarIngreso.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> m_ing : obtenerHistorialIngresos(): array
+    activate m_ing
+    m_ing -> db : conectarBD(): void
+    activate db
+    db --> m_ing : conn
+    m_ing -> db : desconectarBD(): void
+    deactivate db
+    m_ing --> ctrl : historialIngresos
+    deactivate m_ing
+
+    ctrl -> f_gest : formGestionarIngresoShow(historialIngresos: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Ingresos de Mercancía"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_i
+  end
+
+  deactivate f_reg
+end
+
+deactivate f_gest
+
+@enduml

@@ -67,7 +67,11 @@ Se rige por la **Regla Híbrida S12** de [Reglas-Diagramas-Secuencia.md](file://
 - **Autollamadas en Rose (`SelfMessView`):** toda llamada del controlador hacia sí mismo (`validarBoton`, `validarRol*`, `validarCampos*`, `encriptarPassword`, etc.) debe generarse con `(object SelfMessView ...)` (con `terminus` a `+150 px` a la derecha y `Focus_Entry` con `Nested = TRUE`, `height = 90`), nunca como `InterMessView`.
 - **Entidades con barra única por consulta:** cada llamada `CC_*Controller → CE_*` y su retorno punteado (`Return` + `ToClientFromSupplier`) comparten **el mismo `Focus_Of_Control`** en la entidad.
 - **Barras continuas del controlador:** cada flujo/petición al controlador mantiene **1 `Focus_Of_Control` continuo** de inicio a fin (sin partirse en las autollamadas ni en las salidas de error hacia `CI_MensajeSistema`).
-- **Sin cuadros `NoteView` automáticos:** los rectángulos agrupadores se agregan manualmente en Rose; dejar el lienzo limpio solo con `Label`s de condición (`[si ...]`) y resultado (`[Error|Éxito|Aviso]`).
+- **`Focus_Of_Control` en Petal:** cada barra se declara directamente como `Focus_Of_Control (object Focus_Of_Control "" @...)` dentro de `InterObjView`; **nunca** envolver en `(list Focus_Of_Control_list ...)` (provoca `Petal syntax error near 'list'`).
+- **Mensajes de error/éxito (`CI_MensajeSistemaShow`) y bloques `BREAK`:** el `Message` / `InterMessView` usa firma limpia `"CI_MensajeSistemaShow(String, String, String)"` (sin pegar la condición al nombre). Cada rama negativa/corte lleva únicamente **`2` `(object Label ...)`**:
+  1. Condición `"[si <condición>]"` junto al controlador.
+  2. Resultado `"[Error|Éxito|Aviso] <texto>"` junto a `CI_MensajeSistema`.
+  *(**Sin cuadros `NoteView` automáticos:** los bloques/cuadros `BREAK`, `ALT` y `GROUP` los gestiona manualmente el usuario en Rational Rose).*
 - **Sintaxis Petal de mensajes (`Mechanism`):** en cada `object Link`, la lista de mensajes debe declararse obligatoriamente como `messages (list Messages ...)` (nunca `message_list`, ya que provoca `Petal syntax error near 'message_list'` al cargar en Rose).
 
 ---

@@ -1,0 +1,182 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC11: Registrar Ingreso de Mercancía
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  b_msg --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO ALMACÉN (UC11)
+' ============================================================
+package "Módulo Almacén" {
+  class "indexRegistrarIngreso" as idx {
+    + activar(): void
+  }
+
+  class "formGestionarIngreso" as f_gest {
+    - historialIngresos : table
+    - btnNuevoIngreso : button
+    - btnVerDetalle : button
+    --
+    + formGestionarIngresoShow(historialIngresos: array): void
+  }
+
+  class "formDetalleIngreso" as f_det {
+    - detalleIngreso : table
+    - btnCerrar : button
+    --
+    + formDetalleIngresoShow(detalleIngreso: array): void
+  }
+
+  class "formRegistrarIngreso" as f_reg {
+    - txtBuscarProveedor : input[text]
+    - btnBuscarProveedor : button
+    - lblProveedorSeleccionado : label
+    - txtFecha : input[text]
+    - txtNumComprobanteProv : input[text]
+    - cboItem : select
+    - txtCantidad : input[number]
+    - txtCostoUnitario : input[number]
+    - btnAgregarItem : button
+    - listadoDetalle : table
+    - btnEliminarItem : button
+    - lblCostoTotal : label
+    - btnConfirmarIngreso : button
+    - btnCancelar : button
+    --
+    + formRegistrarIngresoShow(datos: array): void
+  }
+
+  class "getIngreso" as get_i {
+    + procesarPOST(): void
+    + validarBoton(btn: String): bool
+    + validarCantidadYCosto(cantidad: double, costo_unitario: double): bool
+    + validarDatosIngreso(id_prov: int, num_comprobante_prov: String, detalle: array): bool
+  }
+
+  class "controlRegistrarIngreso" as ctrl {
+    + mostrarHistorial(): void
+    + verDetalleIngreso(id_ingreso: int): void
+    + mostrarFormularioIngreso(): void
+    + buscarProveedor(textoBusqueda: String): void
+    + agregarItemDetalle(id_prod: int, cantidad: double, costo_unitario: double): void
+    + eliminarItemDetalle(id_prod: int): void
+    + confirmarIngreso(id_prov: int, id_usuario: int, num_comprobante_prov: String): void
+    + cancelarOperacion(): void
+  }
+
+  f_gest --|> pant
+  f_det  --|> pant
+  f_reg  --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "ingreso_mercancia" as m_ing {
+    - id_ingreso : int (PK)
+    - id_prov : int (FK)
+    - id_usuario : int (FK)
+    - fecha : String
+    - num_ingreso : int
+    - num_comprobante_prov : String
+    - costo_total : double
+    - estado : String
+    --
+    + obtenerHistorialIngresos(): array
+    + obtenerCorrelativoIngreso(): int
+    + registrarIngreso(id_prov: int, id_usuario: int, num_ingreso: int, num_comprobante_prov: String, costo_total: double): int
+  }
+
+  class "detalle_ingreso" as m_det {
+    - id_detalle_ingreso : int (PK)
+    - id_ingreso : int (FK)
+    - id_prod : int (FK)
+    - cantidad : double
+    - costo_unitario : double
+    - subtotal : double
+    --
+    + obtenerDetalleIngreso(id_ingreso: int): array
+    + registrarDetalleIngreso(id_ingreso: int, id_prod: int, cantidad: double, costo_unitario: double, subtotal: double): bool
+  }
+
+  class "proveedor" as m_prov {
+    - id_prov : int (PK)
+    - razon_social : String
+    - ruc : String
+    - estado : String
+    --
+    + obtenerProveedoresFiltrados(textoBusqueda: String): array
+  }
+
+  class "producto" as m_prod {
+    - id_prod : int (PK)
+    - nombre : String
+    - tipo : String
+    - costo_unitario : double
+    - stock_fisico : int
+    - estado : String
+    --
+    + obtenerItemsActivos(): array
+    + sumarStockFisico(id_prod: int, cantidad: double): bool
+  }
+
+  m_ing  --|> db
+  m_det  --|> db
+  m_prov --|> db
+  m_prod --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx    --> ctrl   : mostrarHistorial()
+f_gest --> get_i  : POST
+f_det  --> get_i  : POST
+f_reg  --> get_i  : POST
+get_i  --> ctrl   : delega operación
+get_i  --> b_msg  : viewMensajeSistemaShow()
+ctrl   --> f_gest : formGestionarIngresoShow()
+ctrl   --> f_det  : formDetalleIngresoShow()
+ctrl   --> f_reg  : formRegistrarIngresoShow()
+ctrl   --> b_msg  : viewMensajeSistemaShow()
+ctrl   --> m_ing
+ctrl   --> m_det
+ctrl   --> m_prov
+ctrl   --> m_prod
+
+@enduml

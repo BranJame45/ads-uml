@@ -1,0 +1,140 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC01: Autenticar Usuario
+
+actor "Usuario" as usuario
+boundary "formLogin" as f_login
+boundary "formPanelPrincipal" as f_panel
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexAutenticarUsuario" as idx
+control "getAutenticar" as get_a
+control "controlAutenticarUsuario" as ctrl
+entity "usuario" as m_usu
+entity "usuario_rol" as m_urol
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> FORMLOGIN) ===================
+usuario -> idx : activar()
+activate idx
+
+idx -> f_login : formLoginShow(): void
+activate f_login
+f_login -> pant : cabeceraShow("Iniciar Sesión"): void
+activate pant
+f_login -> pant : pieShow(): void
+deactivate pant
+
+deactivate idx
+
+' =================== PROCESO DE AUTENTICACIÓN ===================
+group AUTENTICAR USUARIO
+  f_login -> get_a : POST(username: String, password: String, btnIngresar: String)
+  activate get_a
+
+  get_a -> get_a : validarBoton(btnIngresar: String): bool
+
+  break si validarBoton() == false
+    get_a -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexAutenticarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_a -> get_a : validarCampos(username: String, password: String): int
+
+  break si validarCampos() == 0
+    get_a -> b_msg : viewMensajeSistemaShow("Error", "Debe ingresar su usuario y contraseña", "indexAutenticarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_a -> ctrl : autenticarUsuario(username: String, password: String): void
+  activate ctrl
+
+  ctrl -> m_usu : obtenerUsuarioPorUsername(username: String): array
+  activate m_usu
+  m_usu -> db : conectarBD(): void
+  activate db
+  db --> m_usu : conn
+  m_usu -> db : desconectarBD(): void
+  deactivate db
+  m_usu --> ctrl : datosUsuario
+  deactivate m_usu
+
+  break si datosUsuario es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "El usuario ingresado no existe", "indexAutenticarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> ctrl : verificarPassword(password: String, passwordHash: String): bool
+
+  break si verificarPassword() == false
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "Contraseña incorrecta", "indexAutenticarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> ctrl : verificarEstadoActivo(estado: String): bool
+
+  break si verificarEstadoActivo() == false
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "El usuario se encuentra inactivo", "indexAutenticarUsuario.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> m_urol : obtenerRolesUsuario(id_usu: int): array
+  activate m_urol
+  m_urol -> db : conectarBD(): void
+  activate db
+  db --> m_urol : conn
+  m_urol -> db : desconectarBD(): void
+  deactivate db
+  m_urol --> ctrl : listadoRoles
+  deactivate m_urol
+
+  ctrl -> f_panel : formPanelPrincipalShow(datosUsuario: array, listadoRoles: array): void
+  activate f_panel
+  f_panel -> pant : cabeceraShow("Panel Principal"): void
+  activate pant
+  f_panel -> pant : menuShow(): void
+  f_panel -> pant : pieShow(): void
+  deactivate pant
+  deactivate f_panel
+
+  deactivate ctrl
+  deactivate get_a
+end
+
+deactivate f_login
+
+@enduml

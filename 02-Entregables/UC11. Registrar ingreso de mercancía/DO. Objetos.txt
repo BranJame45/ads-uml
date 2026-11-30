@@ -73,7 +73,6 @@ class "CI_MensajeSistema" as b_msg <<Frontera>> {
 class "CC_RegistrarIngresoController" as ctrl <<Controlador>> {
   + validarBtnRegistrarIngreso()
   + validarBoton()
-  + validarRolEncargadoAlmacen()
   + validarBtnVerDetalle()
   + validarBtnNuevoIngreso()
   + buscarProveedor()

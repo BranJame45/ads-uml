@@ -83,7 +83,6 @@ class "CI_MensajeSistema" as b_msg <<Frontera>> {
 class "CC_GestionarClienteController" as ctrl <<Controlador>> {
   + validarBtnGestionarClientes()
   + validarBoton()
-  + validarRolVendedor()
   + buscarClientes()
   + validarCampoBusqueda()
   + validarBtnNuevoCliente()

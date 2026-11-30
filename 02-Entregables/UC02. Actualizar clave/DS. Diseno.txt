@@ -1,0 +1,155 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC02: Actualizar Clave
+
+actor "Usuario" as usuario
+boundary "formActualizarClave" as f_act
+boundary "formPanelPrincipal" as f_panel
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexActualizarClave" as idx
+control "getActualizarClave" as get_a
+control "controlActualizarClave" as ctrl
+entity "usuario" as m_usu
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+usuario -> idx : activar(): void
+activate idx
+
+idx -> ctrl : mostrarFormularioActualizarClave(): void
+activate ctrl
+
+ctrl -> f_act : formActualizarClaveShow(): void
+activate f_act
+f_act -> pant : cabeceraShow("Actualizar Clave"): void
+activate pant
+f_act -> pant : menuShow(): void
+f_act -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== ACTUALIZACIÓN DE CLAVE ===================
+group ACTUALIZAR CLAVE
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_act -> get_a : POST(btnCancelar: String)
+    activate get_a
+
+    get_a -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> f_panel : formPanelPrincipalShow(): void
+    activate f_panel
+    f_panel -> pant : cabeceraShow("Panel Principal"): void
+    activate pant
+    f_panel -> pant : menuShow(): void
+    f_panel -> pant : pieShow(): void
+    deactivate pant
+    deactivate f_panel
+
+    deactivate ctrl
+    deactivate get_a
+  else el usuario presiona btnGuardar
+    f_act -> get_a : POST(claveActual: String, claveNueva: String, btnGuardar: String)
+    activate get_a
+
+    get_a -> get_a : validarBoton(btnGuardar: String): bool
+
+    break si validarBoton() == false
+      get_a -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexActualizarClave.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_a -> get_a : validarCampos(claveActual: String, claveNueva: String): int
+
+    break si validarCampos() == 0
+      get_a -> b_msg : viewMensajeSistemaShow("Error", "Debe completar la contraseña actual y la nueva contraseña", "indexActualizarClave.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_a -> get_a : validarLongitudClave(claveNueva: String): bool
+
+    break si validarLongitudClave() == false
+      get_a -> b_msg : viewMensajeSistemaShow("Error", "La nueva contraseña debe tener al menos 8 caracteres", "indexActualizarClave.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_a -> ctrl : actualizarClave(id_usu: int, claveActual: String, claveNueva: String): void
+    activate ctrl
+
+    ctrl -> m_usu : obtenerPasswordActual(id_usu: int): String
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : passwordBD
+    deactivate m_usu
+
+    ctrl -> ctrl : verificarPasswordActual(claveActual: String, passwordBD: String): bool
+
+    break si verificarPasswordActual() == false
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "La contraseña actual ingresada es incorrecta", "indexActualizarClave.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> ctrl : encriptarPassword(claveNueva: String): String
+
+    ctrl -> m_usu : actualizarPassword(id_usu: int, passwordEncriptada: String): bool
+    activate m_usu
+    m_usu -> db : conectarBD(): void
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : confirmacion
+    deactivate m_usu
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Contraseña actualizada correctamente", "indexActualizarClave.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    deactivate ctrl
+    deactivate get_a
+  end
+
+  deactivate f_act
+end
+
+@enduml

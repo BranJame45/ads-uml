@@ -36,13 +36,6 @@ break si validarBoton() == false
   b_msg --> vendedor : [Error] Acceso no permitido
 end
 
-ctrl -> ctrl : validarRolVendedor(rolUsuario: String): bool
-
-break si validarRolVendedor() == false
-  ctrl -> b_msg : CI_MensajeSistemaShow(msg: String, descripcion: String, link: String)
-  b_msg --> vendedor : [Error] Privilegios insuficientes
-end
-
 ctrl -> b_sel_cliente : CI_VentanaSeleccionClienteShow()
 activate b_sel_cliente
 b_sel_cliente --> vendedor : Muestra VentanaSeleccionCliente con buscador vacío y tabla vacía

@@ -1,0 +1,161 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC08: Gestionar Proveedores
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  class "mensajeConfirmacion" as b_confirm {
+    - lblPregunta : label
+    - btnAceptar : button
+    - btnCancelar : button
+    --
+    + mensajeConfirmacionShow(descripcion: String, id: int, actionUrl: String): void
+  }
+
+  b_msg --|> pant
+  b_confirm --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO ALMACÉN (UC08)
+' ============================================================
+package "Módulo Almacén" {
+  class "indexGestionarProveedor" as idx {
+    + activar(): void
+  }
+
+  class "formGestionarProveedor" as f_gest {
+    - listadoProveedores : table
+    - txtBuscador : input[text]
+    - btnBuscar : button
+    - btnNuevoProveedor : button
+    - btnEditarProveedor : button
+    - btnEliminarProveedor : button
+    --
+    + formGestionarProveedorShow(listadoProveedores: array, textoBusqueda: String): void
+  }
+
+  class "formAgregarProveedor" as f_add {
+    - txtRazonSocial : input[text]
+    - txtRUC : input[text]
+    - txtTelefono : input[text]
+    - txtCorreo : input[text]
+    - txtDireccion : input[text]
+    - btnGuardarNuevo : button
+    - btnCancelar : button
+    --
+    + formAgregarProveedorShow(): void
+  }
+
+  class "formEditarProveedor" as f_edit {
+    - txtRazonSocial : input[text]
+    - txtRUC : input[text]
+    - txtTelefono : input[text]
+    - txtCorreo : input[text]
+    - txtDireccion : input[text]
+    - btnGuardarCambios : button
+    - btnCancelar : button
+    --
+    + formEditarProveedorShow(datosProveedor: array): void
+  }
+
+  class "getProveedor" as get_p {
+    + procesarPOST(): void
+    + validarBoton(btn: String): bool
+    + validarCampoBusqueda(textoBusqueda: String): bool
+    + validarCampos(razon_social: String, ruc: String, telefono: String, correo: String, direccion: String): int
+    + validarCamposEdicion(razon_social: String, telefono: String, correo: String, direccion: String): int
+  }
+
+  class "controlGestionarProveedor" as ctrl {
+    + mostrarListado(): void
+    + buscarProveedores(textoBusqueda: String): void
+    + mostrarFormularioAgregar(): void
+    + agregarProveedor(razon_social: String, ruc: String, telefono: String, correo: String, direccion: String): void
+    + mostrarFormularioEditar(id_prov: int): void
+    + editarProveedor(id_prov: int, razon_social: String, telefono: String, correo: String, direccion: String): void
+    + confirmarEliminacion(id_prov: int): void
+    + eliminarProveedor(id_prov: int): void
+    + cancelarOperacion(): void
+  }
+
+  f_gest --|> pant
+  f_add  --|> pant
+  f_edit --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "proveedor" as m_prov {
+    - id_prov : int (PK)
+    - razon_social : String
+    - ruc : String
+    - telefono : String
+    - correo : String
+    - direccion : String
+    - estado : String
+    --
+    + obtenerProveedoresActivos(): array
+    + obtenerProveedoresFiltrados(textoBusqueda: String): array
+    + verificarRucDuplicado(ruc: String): int
+    + registrarProveedor(razon_social: String, ruc: String, telefono: String, correo: String, direccion: String): int
+    + obtenerDatosProveedor(id_prov: int): array
+    + actualizarProveedor(id_prov: int, razon_social: String, telefono: String, correo: String, direccion: String): bool
+    + verificarExistenciaActiva(id_prov: int): int
+    + desactivarProveedor(id_prov: int): bool
+  }
+
+  m_prov --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx       --> ctrl      : mostrarListado()
+f_gest    --> get_p     : POST
+f_add     --> get_p     : POST
+f_edit    --> get_p     : POST
+b_confirm --> get_p     : POST
+get_p     --> ctrl      : delega operación
+get_p     --> b_msg     : viewMensajeSistemaShow()
+ctrl      --> f_gest    : formGestionarProveedorShow()
+ctrl      --> f_add     : formAgregarProveedorShow()
+ctrl      --> f_edit    : formEditarProveedorShow()
+ctrl      --> b_confirm : mensajeConfirmacionShow()
+ctrl      --> b_msg     : viewMensajeSistemaShow()
+ctrl      --> m_prov
+
+@enduml

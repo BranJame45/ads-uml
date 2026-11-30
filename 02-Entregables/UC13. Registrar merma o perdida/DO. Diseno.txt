@@ -1,0 +1,139 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC13: Registrar Merma o Pérdida
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  b_msg --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO ALMACÉN (UC13)
+' ============================================================
+package "Módulo Almacén" {
+  class "indexRegistrarMerma" as idx {
+    + activar(): void
+  }
+
+  class "formRegistrarMerma" as f_merma {
+    - cboTipoItem : select
+    - txtBuscarItem : input[text]
+    - btnBuscarItem : button
+    - lblNombre : label
+    - lblCodigo : label
+    - lblStockActual : label
+    - txtCantidadPerdida : input[number]
+    - cboMotivo : select
+    - btnConfirmarMerma : button
+    - btnCancelar : button
+    --
+    + formRegistrarMermaShow(datosItem: array): void
+  }
+
+  class "formPanelPrincipal" as f_panel {
+    - lblUsuario : label
+    - menuOpciones : nav
+    --
+    + formPanelPrincipalShow(): void
+  }
+
+  class "getMerma" as get_m {
+    + procesarPOST(): void
+    + validarBoton(btn: String): bool
+    + validarTipoYBusqueda(tipo: String, textoBusqueda: String): bool
+    + validarItemEnSesion(id_prod: int): bool
+    + validarCantidadYMotivo(cantidad: double, motivo: String): bool
+  }
+
+  class "controlRegistrarMerma" as ctrl {
+    + mostrarFormularioMerma(): void
+    + buscarItem(tipo: String, textoBusqueda: String): void
+    + confirmarMerma(id_prod: int, id_usuario: int, cantidad: double, motivo: String): void
+    + validarStockDisponible(cantidad: double, stock_fisico: double): bool
+    + calcularCostoEstimado(cantidad: double, costo_unitario: double): double
+    + cancelarOperacion(): void
+  }
+
+  f_merma --|> pant
+  f_panel --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "producto" as m_prod {
+    - id_prod : int (PK)
+    - codigo : String
+    - nombre : String
+    - costo_unitario : double
+    - stock_fisico : int
+    - tipo : String
+    - estado : String
+    --
+    + buscarItemPorTipo(tipo: String, textoBusqueda: String): array
+    + obtenerStockYCosto(id_prod: int): array
+    + descontarStockFisico(id_prod: int, cantidad: double): bool
+  }
+
+  class "merma" as m_merma {
+    - id_merma : int (PK)
+    - id_prod : int (FK)
+    - id_usuario : int (FK)
+    - fecha : String
+    - cantidad : double
+    - motivo : String
+    - costo_estimado : double
+    --
+    + registrarMerma(id_prod: int, id_usuario: int, cantidad: double, motivo: String, costo_estimado: double): int
+  }
+
+  m_prod  --|> db
+  m_merma --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx     --> ctrl    : mostrarFormularioMerma()
+f_merma --> get_m   : POST
+get_m   --> ctrl    : delega operación
+get_m   --> b_msg   : viewMensajeSistemaShow()
+ctrl    --> f_merma : formRegistrarMermaShow()
+ctrl    --> f_panel : formPanelPrincipalShow()
+ctrl    --> b_msg   : viewMensajeSistemaShow()
+ctrl    --> m_prod
+ctrl    --> m_merma
+
+@enduml

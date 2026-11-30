@@ -1,0 +1,349 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC14: Gestionar Movimientos de Inventario
+
+actor "Encargado de Almacén" as encargado
+boundary "formGestionarMovimientos" as f_mov
+boundary "formDetalleMovimiento" as f_det
+boundary "formAnularMovimiento" as f_anul
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexGestionarMovimientos" as idx
+control "getMovimiento" as get_m
+control "controlGestionarMovimientos" as ctrl
+entity "movimiento_inventario" as m_mov
+entity "producto" as m_prod
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+encargado -> idx : activar(): void
+activate idx
+
+idx -> ctrl : mostrarListado(): void
+activate ctrl
+
+ctrl -> m_mov : obtenerMovimientos(): array
+activate m_mov
+m_mov -> db : conectarBD(): void
+activate db
+db --> m_mov : conn
+m_mov -> db : desconectarBD(): void
+deactivate db
+m_mov --> ctrl : listadoMovimientos
+deactivate m_mov
+
+ctrl -> f_mov : formGestionarMovimientosShow(listadoMovimientos: array): void
+activate f_mov
+f_mov -> pant : cabeceraShow("Gestión de Movimientos de Inventario"): void
+activate pant
+f_mov -> pant : menuShow(): void
+f_mov -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== RAMA 1: FILTRAR MOVIMIENTOS (SIN isset POR DA) ===================
+group FILTRAR MOVIMIENTOS
+  f_mov -> get_m : POST(cboTipoMovimiento: String, txtItem: String, txtFechaInicio: String, txtFechaFin: String, btnFiltrar: String)
+  activate get_m
+
+  get_m -> ctrl : filtrarMovimientos(tipo: String, item: String, fechaInicio: String, fechaFin: String): void
+  activate ctrl
+
+  ctrl -> m_mov : obtenerMovimientosFiltrados(tipo: String, item: String, fechaInicio: String, fechaFin: String): array
+  activate m_mov
+  m_mov -> db : conectarBD(): void
+  activate db
+  db --> m_mov : conn
+  m_mov -> db : desconectarBD(): void
+  deactivate db
+  m_mov --> ctrl : listadoFiltrado
+  deactivate m_mov
+
+  ctrl -> f_mov : formGestionarMovimientosShow(listadoFiltrado: array): void
+  f_mov -> pant : cabeceraShow("Gestión de Movimientos de Inventario"): void
+  activate pant
+  f_mov -> pant : menuShow(): void
+  f_mov -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_m
+end
+
+' =================== RAMA 2: VER DETALLE Y KARDEX ===================
+group VER DETALLE Y KARDEX
+  f_mov -> get_m : POST(id_movimiento: int, btnVerDetalle: String)
+  activate get_m
+
+  get_m -> get_m : validarBoton(btnVerDetalle: String): bool
+
+  break si validarBoton() == false
+    get_m -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarMovimientos.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_m -> ctrl : verDetalleMovimiento(id_movimiento: int): void
+  activate ctrl
+
+  ctrl -> m_mov : obtenerDetalleMovimiento(id_movimiento: int): array
+  activate m_mov
+  m_mov -> db : conectarBD(): void
+  activate db
+  db --> m_mov : conn
+  m_mov -> db : desconectarBD(): void
+  deactivate db
+  m_mov --> ctrl : datosMovimiento
+  deactivate m_mov
+
+  break si datosMovimiento es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "El movimiento solicitado no existe", "indexGestionarMovimientos.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> m_mov : obtenerKardexItem(id_prod: int): array
+  activate m_mov
+  m_mov -> db : conectarBD(): void
+  activate db
+  db --> m_mov : conn
+  m_mov -> db : desconectarBD(): void
+  deactivate db
+  m_mov --> ctrl : kardexItem
+  deactivate m_mov
+
+  ctrl -> f_det : formDetalleMovimientoShow(datosMovimiento: array, kardexItem: array): void
+  activate f_det
+  f_det -> pant : cabeceraShow("Detalle y Kardex"): void
+  activate pant
+  f_det -> pant : menuShow(): void
+  f_det -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_m
+
+  f_det -> get_m : POST(btnCerrar: String)
+  activate get_m
+
+  get_m -> ctrl : cancelarOperacion(): void
+  activate ctrl
+
+  ctrl -> ctrl : mostrarListado(): void
+  ctrl -> m_mov : obtenerMovimientos(): array
+  activate m_mov
+  m_mov -> db : conectarBD(): void
+  activate db
+  db --> m_mov : conn
+  m_mov -> db : desconectarBD(): void
+  deactivate db
+  m_mov --> ctrl : listadoMovimientos
+  deactivate m_mov
+
+  ctrl -> f_mov : formGestionarMovimientosShow(listadoMovimientos: array): void
+  f_mov -> pant : cabeceraShow("Gestión de Movimientos de Inventario"): void
+  activate pant
+  f_mov -> pant : menuShow(): void
+  f_mov -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_m
+  deactivate f_det
+end
+
+' =================== RAMA 3: ANULAR MOVIMIENTO ===================
+group ANULAR MOVIMIENTO
+  f_mov -> get_m : POST(id_movimiento: int, btnAnularMovimiento: String)
+  activate get_m
+
+  get_m -> get_m : validarBoton(btnAnularMovimiento: String): bool
+
+  break si validarBoton() == false
+    get_m -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarMovimientos.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_m -> ctrl : mostrarFormularioAnulacion(id_movimiento: int): void
+  activate ctrl
+
+  ctrl -> m_mov : obtenerDatosAnulacion(id_movimiento: int): array
+  activate m_mov
+  m_mov -> db : conectarBD(): void
+  activate db
+  db --> m_mov : conn
+  m_mov -> db : desconectarBD(): void
+  deactivate db
+  m_mov --> ctrl : datosAnulacion
+  deactivate m_mov
+
+  break si datosAnulacion es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Error", "El movimiento no existe o ya se encuentra anulado", "indexGestionarMovimientos.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> f_anul : formAnularMovimientoShow(datosAnulacion: array): void
+  activate f_anul
+  f_anul -> pant : cabeceraShow("Anular Movimiento"): void
+  activate pant
+  f_anul -> pant : menuShow(): void
+  f_anul -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_m
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_anul -> get_m : POST(btnCancelar: String)
+    activate get_m
+
+    get_m -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> ctrl : mostrarListado(): void
+    ctrl -> m_mov : obtenerMovimientos(): array
+    activate m_mov
+    m_mov -> db : conectarBD(): void
+    activate db
+    db --> m_mov : conn
+    m_mov -> db : desconectarBD(): void
+    deactivate db
+    m_mov --> ctrl : listadoMovimientos
+    deactivate m_mov
+
+    ctrl -> f_mov : formGestionarMovimientosShow(listadoMovimientos: array): void
+    f_mov -> pant : cabeceraShow("Gestión de Movimientos de Inventario"): void
+    activate pant
+    f_mov -> pant : menuShow(): void
+    f_mov -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_m
+  else el usuario presiona btnConfirmarAnulacion
+    f_anul -> get_m : POST(id_movimiento: int, motivo_anulacion: String, btnConfirmarAnulacion: String)
+    activate get_m
+
+    get_m -> get_m : validarBoton(btnConfirmarAnulacion: String): bool
+
+    break si validarBoton() == false
+      get_m -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexGestionarMovimientos.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_m -> get_m : validarMotivoAnulacion(motivo_anulacion: String): bool
+
+    break si validarMotivoAnulacion() == false
+      get_m -> b_msg : viewMensajeSistemaShow("Error", "Debe ingresar el motivo de la anulación", "indexGestionarMovimientos.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_m -> ctrl : anularMovimiento(id_movimiento: int, id_usuario: int, motivo_anulacion: String): void
+    activate ctrl
+
+    alt si es movimiento de Entrada
+      ctrl -> m_prod : descontarStockFisico(id_prod: int, cantidad: double): bool
+      activate m_prod
+      m_prod -> db : conectarBD(): void
+      activate db
+      db --> m_prod : conn
+      m_prod -> db : desconectarBD(): void
+      deactivate db
+      m_prod --> ctrl : confirmacionStock
+      deactivate m_prod
+    else si es movimiento de Salida
+      ctrl -> m_prod : sumarStockFisico(id_prod: int, cantidad: double): bool
+      activate m_prod
+      m_prod -> db : conectarBD(): void
+      activate db
+      db --> m_prod : conn
+      m_prod -> db : desconectarBD(): void
+      deactivate db
+      m_prod --> ctrl : confirmacionStock
+      deactivate m_prod
+    end
+
+    ctrl -> m_mov : anularMovimiento(id_movimiento: int, id_usuario: int, motivo_anulacion: String): bool
+    activate m_mov
+    m_mov -> db : conectarBD(): void
+    activate db
+    db --> m_mov : conn
+    m_mov -> db : desconectarBD(): void
+    deactivate db
+    m_mov --> ctrl : confirmacionAnulacion
+    deactivate m_mov
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Movimiento anulado y stock revertido correctamente", "indexGestionarMovimientos.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> m_mov : obtenerMovimientos(): array
+    activate m_mov
+    m_mov -> db : conectarBD(): void
+    activate db
+    db --> m_mov : conn
+    m_mov -> db : desconectarBD(): void
+    deactivate db
+    m_mov --> ctrl : listadoMovimientos
+    deactivate m_mov
+
+    ctrl -> f_mov : formGestionarMovimientosShow(listadoMovimientos: array): void
+    f_mov -> pant : cabeceraShow("Gestión de Movimientos de Inventario"): void
+    activate pant
+    f_mov -> pant : menuShow(): void
+    f_mov -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_m
+  end
+
+  deactivate f_anul
+end
+
+deactivate f_mov
+
+@enduml

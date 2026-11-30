@@ -1,0 +1,192 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC05: Gestionar Clientes
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  class "mensajeConfirmacion" as b_confirm {
+    - lblPregunta : label
+    - btnAceptar : button
+    - btnCancelar : button
+    --
+    + mensajeConfirmacionShow(descripcion: String, id: int, actionUrl: String): void
+  }
+
+  b_msg --|> pant
+  b_confirm --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO VENTAS (UC05)
+' ============================================================
+package "Módulo Ventas" {
+  class "indexGestionarCliente" as idx {
+    + activar(): void
+  }
+
+  class "formGestionarCliente" as f_gest {
+    - listadoClientes : table
+    - txtBuscador : input[text]
+    - btnBuscar : button
+    - btnNuevoCliente : button
+    - btnEditarCliente : button
+    - btnEliminarCliente : button
+    - btnHistorialCliente : button
+    --
+    + formGestionarClienteShow(listadoClientes: array, textoBusqueda: String): void
+  }
+
+  class "formAgregarCliente" as f_add {
+    - cboTipoDocumento : select
+    - txtDocumento : input[text]
+    - txtNombre : input[text]
+    - txtTelefono : input[text]
+    - txtCorreo : input[text]
+    - txtDireccion : input[text]
+    - btnGuardarNuevo : button
+    - btnCancelar : button
+    --
+    + formAgregarClienteShow(): void
+  }
+
+  class "formEditarCliente" as f_edit {
+    - cboTipoDocumento : select
+    - txtDocumento : input[text]
+    - txtNombre : input[text]
+    - txtTelefono : input[text]
+    - txtCorreo : input[text]
+    - txtDireccion : input[text]
+    - btnGuardarCambios : button
+    - btnCancelar : button
+    --
+    + formEditarClienteShow(datosCliente: array): void
+  }
+
+  class "formHistorialCliente" as f_hist {
+    - historialCompras : table
+    - btnCerrar : button
+    --
+    + formHistorialClienteShow(historialCompras: array): void
+  }
+
+  class "getCliente" as get_c {
+    + procesarPOST(): void
+    + validarBoton(btn: String): bool
+    + validarCampoBusqueda(textoBusqueda: String): bool
+    + validarCampos(tipo_documento: String, documento: String, nombre: String): int
+    + validarFormatoDocumento(tipo_documento: String, documento: String): bool
+    + validarCamposEdicion(nombre: String): int
+  }
+
+  class "controlGestionarCliente" as ctrl {
+    + mostrarListado(): void
+    + buscarClientes(textoBusqueda: String): void
+    + mostrarFormularioAgregar(): void
+    + agregarCliente(tipo_documento: String, documento: String, nombre: String, telefono: String, correo: String, direccion: String): void
+    + mostrarFormularioEditar(id_cliente: int): void
+    + editarCliente(id_cliente: int, nombre: String, telefono: String, correo: String, direccion: String): void
+    + confirmarEliminacion(id_cliente: int): void
+    + eliminarCliente(id_cliente: int): void
+    + verHistorialCliente(id_cliente: int): void
+    + cancelarOperacion(): void
+  }
+
+  f_gest --|> pant
+  f_add  --|> pant
+  f_edit --|> pant
+  f_hist --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "cliente" as m_cli {
+    - id_cliente : int (PK)
+    - tipo_documento : String
+    - documento : String
+    - nombre : String
+    - telefono : String
+    - correo : String
+    - direccion : String
+    - estado : String
+    --
+    + obtenerClientesActivos(): array
+    + obtenerClientesFiltrados(textoBusqueda: String): array
+    + verificarDocumentoDuplicado(documento: String): int
+    + registrarCliente(tipo_documento: String, documento: String, nombre: String, telefono: String, correo: String, direccion: String): int
+    + obtenerDatosCliente(id_cliente: int): array
+    + actualizarCliente(id_cliente: int, nombre: String, telefono: String, correo: String, direccion: String): bool
+    + verificarExistenciaActiva(id_cliente: int): int
+    + desactivarCliente(id_cliente: int): bool
+  }
+
+  class "venta" as m_ven {
+    - id_venta : int (PK)
+    - id_cliente : int (FK)
+    - fecha : String
+    - num_comprobante : String
+    - tipo_comprobante : String
+    - total : double
+    - estado : String
+    --
+    + contarVentasCliente(id_cliente: int): int
+    + obtenerHistorialCliente(id_cliente: int): array
+  }
+
+  m_cli --|> db
+  m_ven --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx       --> ctrl      : mostrarListado()
+f_gest    --> get_c     : POST
+f_add     --> get_c     : POST
+f_edit    --> get_c     : POST
+f_hist    --> get_c     : POST
+b_confirm --> get_c     : POST
+get_c     --> ctrl      : delega operación
+get_c     --> b_msg     : viewMensajeSistemaShow()
+ctrl      --> f_gest    : formGestionarClienteShow()
+ctrl      --> f_add     : formAgregarClienteShow()
+ctrl      --> f_edit    : formEditarClienteShow()
+ctrl      --> f_hist    : formHistorialClienteShow()
+ctrl      --> b_confirm : mensajeConfirmacionShow()
+ctrl      --> b_msg     : viewMensajeSistemaShow()
+ctrl      --> m_cli
+ctrl      --> m_ven
+
+@enduml

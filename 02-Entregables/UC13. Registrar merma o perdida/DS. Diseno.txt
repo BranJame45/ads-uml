@@ -1,0 +1,224 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC13: Registrar Merma o Pérdida
+
+actor "Encargado de Almacén" as encargado
+boundary "formRegistrarMerma" as f_merma
+boundary "formPanelPrincipal" as f_panel
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexRegistrarMerma" as idx
+control "getMerma" as get_m
+control "controlRegistrarMerma" as ctrl
+entity "producto" as m_prod
+entity "merma" as m_merma
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+encargado -> idx : activar(): void
+activate idx
+
+idx -> ctrl : mostrarFormularioMerma(): void
+activate ctrl
+
+ctrl -> f_merma : formRegistrarMermaShow(): void
+activate f_merma
+f_merma -> pant : cabeceraShow("Registro de Merma"): void
+activate pant
+f_merma -> pant : menuShow(): void
+f_merma -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== RAMA 1: BUSCAR ÍTEM (SIN isset POR DA) ===================
+group BUSCAR ÍTEM
+  f_merma -> get_m : POST(cboTipoItem: String, txtBuscarItem: String, btnBuscarItem: String)
+  activate get_m
+
+  get_m -> get_m : validarTipoYBusqueda(tipo: String, textoBusqueda: String): bool
+
+  break si validarTipoYBusqueda() == false
+    get_m -> b_msg : viewMensajeSistemaShow("Error", "Debe seleccionar el tipo de ítem e ingresar un nombre o código", "indexRegistrarMerma.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_m -> ctrl : buscarItem(tipo: String, textoBusqueda: String): void
+  activate ctrl
+
+  ctrl -> m_prod : buscarItemPorTipo(tipo: String, textoBusqueda: String): array
+  activate m_prod
+  m_prod -> db : conectarBD(): void
+  activate db
+  db --> m_prod : conn
+  m_prod -> db : desconectarBD(): void
+  deactivate db
+  m_prod --> ctrl : datosItem
+  deactivate m_prod
+
+  break si datosItem es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Aviso", "Ítem no encontrado", "indexRegistrarMerma.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Aviso"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> f_merma : formRegistrarMermaShow(datosItem: array): void
+  f_merma -> pant : cabeceraShow("Registro de Merma"): void
+  activate pant
+  f_merma -> pant : menuShow(): void
+  f_merma -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_m
+end
+
+' =================== RAMA 2: CANCELAR O CONFIRMAR MERMA ===================
+group CONFIRMAR O CANCELAR MERMA
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_merma -> get_m : POST(btnCancelar: String)
+    activate get_m
+
+    get_m -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> f_panel : formPanelPrincipalShow(): void
+    activate f_panel
+    f_panel -> pant : cabeceraShow("Panel Principal"): void
+    activate pant
+    f_panel -> pant : menuShow(): void
+    f_panel -> pant : pieShow(): void
+    deactivate pant
+    deactivate f_panel
+
+    deactivate ctrl
+    deactivate get_m
+  else el usuario presiona btnConfirmarMerma
+    f_merma -> get_m : POST(id_prod: int, cantidad: double, motivo: String, btnConfirmarMerma: String)
+    activate get_m
+
+    get_m -> get_m : validarBoton(btnConfirmarMerma: String): bool
+
+    break si validarBoton() == false
+      get_m -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarMerma.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_m -> get_m : validarItemEnSesion(id_prod: int): bool
+
+    break si validarItemEnSesion() == false
+      get_m -> b_msg : viewMensajeSistemaShow("Error", "Debe buscar y seleccionar un ítem antes de confirmar", "indexRegistrarMerma.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_m -> get_m : validarCantidadYMotivo(cantidad: double, motivo: String): bool
+
+    break si validarCantidadYMotivo() == false
+      get_m -> b_msg : viewMensajeSistemaShow("Error", "Debe ingresar una cantidad mayor a cero y seleccionar un motivo", "indexRegistrarMerma.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_m -> ctrl : confirmarMerma(id_prod: int, id_usuario: int, cantidad: double, motivo: String): void
+    activate ctrl
+
+    ctrl -> m_prod : obtenerStockYCosto(id_prod: int): array
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : stockYCosto
+    deactivate m_prod
+
+    ctrl -> ctrl : validarStockDisponible(cantidad: double, stock_fisico: double): bool
+
+    break si validarStockDisponible() == false
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "La cantidad de merma no puede superar el stock existente", "indexRegistrarMerma.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> ctrl : calcularCostoEstimado(cantidad: double, costo_unitario: double): double
+
+    ctrl -> m_merma : registrarMerma(id_prod: int, id_usuario: int, cantidad: double, motivo: String, costo_estimado: double): int
+    activate m_merma
+    m_merma -> db : conectarBD(): void
+    activate db
+    db --> m_merma : conn
+    m_merma -> db : desconectarBD(): void
+    deactivate db
+    m_merma --> ctrl : id_merma
+    deactivate m_merma
+
+    ctrl -> m_prod : descontarStockFisico(id_prod: int, cantidad: double): bool
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : confirmacionStock
+    deactivate m_prod
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Merma registrada y stock actualizado correctamente", "indexRegistrarMerma.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> f_merma : formRegistrarMermaShow(): void
+    f_merma -> pant : cabeceraShow("Registro de Merma"): void
+    activate pant
+    f_merma -> pant : menuShow(): void
+    f_merma -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_m
+  end
+end
+
+deactivate f_merma
+
+@enduml

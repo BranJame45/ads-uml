@@ -28,11 +28,11 @@ package "shared" {
   }
 
   class "mensajeConfirmacion" as b_confirm {
-    - lblPregunta : JLabel
-    - btnSi : JButton
-    - btnNo : JButton
+    - lblPregunta : label
+    - btnAceptar : button
+    - btnCancelar : button
     --
-    + mensajeConfirmacionShow(descripcion: String): void
+    + mensajeConfirmacionShow(descripcion: String, id_prod: int, actionUrl: String): void
   }
 
   b_msg --|> pant
@@ -43,7 +43,9 @@ package "shared" {
 ' PAQUETE MÓDULO DE INVENTARIO (UC10)
 ' ============================================================
 package "Módulo de Inventario" {
-  class "indexGestionarProducto" as idx
+  class "indexGestionarProducto" as idx {
+    + activar(): void
+  }
 
   class "formGestionarProducto" as f_gest {
     - listadoProductos : table
@@ -53,7 +55,7 @@ package "Módulo de Inventario" {
     - btnEditarProducto : button
     - btnDarBajaProducto : button
     --
-    + formGestionarProductoShow(listadoProductos: array): void
+    + formGestionarProductoShow(listadoProductos: array, textoBusqueda: String): void
   }
 
   class "formAgregarProducto" as f_add {
@@ -84,6 +86,7 @@ package "Módulo de Inventario" {
   }
 
   class "getProducto" as get_p {
+    + procesarPOST(): void
     + validarBoton(btn: String): bool
     + validarCampoBusqueda(textoBusqueda: String): bool
     + validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): int
@@ -119,11 +122,11 @@ package "Modelos" {
   }
 
   class "producto" as m_prod {
-    - id_prod : int
+    - id_prod : int (PK)
     - nombre : String
     - descripcion : String
-    - id_categoria : int
-    - id_unidad : int
+    - id_categoria : int (FK)
+    - id_unidad : int (FK)
     - precio_venta : double
     - stock_minimo : int
     - stock_fisico : int
@@ -142,7 +145,7 @@ package "Modelos" {
   }
 
   class "categoria" as m_cat {
-    - id_categoria : int
+    - id_categoria : int (PK)
     - nombre : String
     - estado : String
     --
@@ -150,7 +153,7 @@ package "Modelos" {
   }
 
   class "unidad_medida" as m_uni {
-    - id_unidad : int
+    - id_unidad : int (PK)
     - nombre : String
     - abreviatura : String
     - estado : String

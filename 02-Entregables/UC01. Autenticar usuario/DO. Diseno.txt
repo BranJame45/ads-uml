@@ -1,0 +1,116 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC01: Autenticar Usuario
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  b_msg --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO DE SEGURIDAD (UC01)
+' ============================================================
+package "Módulo de Seguridad" {
+  class "indexAutenticarUsuario" as idx {
+    + activar(): void
+  }
+
+  class "formLogin" as f_login {
+    - txtUsername : input[text]
+    - txtPassword : input[password]
+    - btnIngresar : button
+    --
+    + formLoginShow(): void
+  }
+
+  class "formPanelPrincipal" as f_panel {
+    - datosUsuario : array
+    - listadoRoles : array
+    --
+    + formPanelPrincipalShow(datosUsuario: array, listadoRoles: array): void
+  }
+
+  class "getAutenticar" as get_a {
+    + validarBoton(btnIngresar: String): bool
+    + validarCampos(username: String, password: String): int
+  }
+
+  class "controlAutenticarUsuario" as ctrl {
+    + autenticarUsuario(username: String, password: String): void
+    + verificarPassword(password: String, passwordHash: String): bool
+    + verificarEstadoActivo(estado: String): bool
+  }
+
+  f_login --|> pant
+  f_panel --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "usuario" as m_usu {
+    - id_usu : int (PK)
+    - nombre_completo : String
+    - username : String
+    - password : String
+    - estado : String
+    --
+    + obtenerUsuarioPorUsername(username: String): array
+  }
+
+  class "usuario_rol" as m_urol {
+    - id_usu : int (PK, FK)
+    - id_rol : int (PK, FK)
+    --
+    + obtenerRolesUsuario(id_usu: int): array
+  }
+
+  m_usu --|> db
+  m_urol --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx     --> f_login : formLoginShow()
+f_login --> get_a   : POST
+get_a   --> ctrl    : autenticarUsuario()
+get_a   --> b_msg   : viewMensajeSistemaShow()
+ctrl    --> f_panel : formPanelPrincipalShow()
+ctrl    --> b_msg   : viewMensajeSistemaShow()
+ctrl    --> m_usu
+ctrl    --> m_urol
+
+@enduml

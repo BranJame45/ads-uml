@@ -1,0 +1,160 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC12: Registrar Producción
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  b_msg --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO ALMACÉN (UC12)
+' ============================================================
+package "Módulo Almacén" {
+  class "indexRegistrarProduccion" as idx {
+    + activar(): void
+  }
+
+  class "formRegistrarProduccion" as f_prod {
+    - txtBuscarProducto : input[text]
+    - btnBuscarProducto : button
+    - lblNombreProducto : label
+    - lblCodigoProducto : label
+    - lblStockActualTerminado : label
+    - txtCantidadProducir : input[number]
+    - btnCalcularInsumos : button
+    - listadoRecetaCalculada : table
+    - btnConfirmarProduccion : button
+    - btnCancelar : button
+    --
+    + formRegistrarProduccionShow(datos: array): void
+  }
+
+  class "formPanelPrincipal" as f_panel {
+    - lblUsuario : label
+    - menuOpciones : nav
+    --
+    + formPanelPrincipalShow(): void
+  }
+
+  class "getProduccion" as get_p {
+    + procesarPOST(): void
+    + validarBoton(btn: String): bool
+    + validarCampoBusqueda(textoBusqueda: String): bool
+    + validarProductoEnSesion(id_producto: int): bool
+    + validarCantidadProducir(cantidad_producir: int): bool
+    + validarRecetaEnSesion(recetaCalculada: array): bool
+  }
+
+  class "controlRegistrarProduccion" as ctrl {
+    + mostrarFormularioProduccion(): void
+    + buscarProductoTerminado(textoBusqueda: String): void
+    + calcularInsumos(id_producto: int, cantidad_producir: int): void
+    + calcularInsumosRequeridos(listaReceta: array, cantidad_producir: int): array
+    + confirmarProduccion(id_producto: int, cantidad_producida: int, id_usuario: int): void
+    + cancelarOperacion(): void
+  }
+
+  f_prod  --|> pant
+  f_panel --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "producto" as m_prod {
+    - id_prod : int (PK)
+    - codigo : String
+    - nombre : String
+    - stock_fisico : int
+    - tipo : String
+    - estado : String
+    --
+    + buscarProductoTerminado(textoBusqueda: String): array
+    + verificarStockInsumos(recetaCalculada: array): bool
+    + descontarStockFisico(id_insumo: int, cantidad_consumida: double): bool
+    + sumarStockFisico(id_producto: int, cantidad_producida: int): bool
+  }
+
+  class "receta" as m_rec {
+    - id_receta : int (PK)
+    - id_producto_terminado : int (FK)
+    - id_insumo : int (FK)
+    - cantidad_unitaria : double
+    --
+    + obtenerRecetaProducto(id_producto: int): array
+  }
+
+  class "produccion" as m_produccion {
+    - id_produccion : int (PK)
+    - id_producto : int (FK)
+    - id_usuario : int (FK)
+    - cantidad_producida : int
+    - fecha : String
+    --
+    + registrarProduccion(id_producto: int, cantidad_producida: int, id_usuario: int): int
+  }
+
+  class "produccion_detalle" as m_pdet {
+    - id_produccion_detalle : int (PK)
+    - id_produccion : int (FK)
+    - id_insumo : int (FK)
+    - cantidad_consumida : double
+    --
+    + registrarProduccionDetalle(id_produccion: int, id_insumo: int, cantidad_consumida: double): bool
+  }
+
+  m_prod       --|> db
+  m_rec        --|> db
+  m_produccion --|> db
+  m_pdet       --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx    --> ctrl    : mostrarFormularioProduccion()
+f_prod --> get_p   : POST
+get_p  --> ctrl    : delega operación
+get_p  --> b_msg   : viewMensajeSistemaShow()
+ctrl   --> f_prod  : formRegistrarProduccionShow()
+ctrl   --> f_panel : formPanelPrincipalShow()
+ctrl   --> b_msg   : viewMensajeSistemaShow()
+ctrl   --> m_prod
+ctrl   --> m_rec
+ctrl   --> m_produccion
+ctrl   --> m_pdet
+
+@enduml

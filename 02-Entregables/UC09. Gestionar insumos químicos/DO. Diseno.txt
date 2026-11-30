@@ -1,0 +1,201 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC09: Gestionar Insumos Químicos
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  class "mensajeConfirmacion" as b_confirm {
+    - lblPregunta : label
+    - btnAceptar : button
+    - btnCancelar : button
+    --
+    + mensajeConfirmacionShow(descripcion: String, id: int, actionUrl: String): void
+  }
+
+  b_msg --|> pant
+  b_confirm --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO ALMACÉN (UC09)
+' ============================================================
+package "Módulo Almacén" {
+  class "indexGestionarInsumo" as idx {
+    + activar(): void
+  }
+
+  class "formGestionarInsumo" as f_gest {
+    - listadoInsumos : table
+    - txtBuscador : input[text]
+    - btnBuscar : button
+    - btnNuevoInsumo : button
+    - btnEditarInsumo : button
+    - btnDarBajaInsumo : button
+    --
+    + formGestionarInsumoShow(listadoInsumos: array, textoBusqueda: String): void
+  }
+
+  class "formAgregarInsumo" as f_add {
+    - txtNombre : input[text]
+    - txtDescripcion : textarea
+    - cboCategoria : select
+    - cboUnidad : select
+    - cboProveedor : select
+    - txtCostoUnitario : input[number]
+    - txtStockMinimo : input[number]
+    - btnGuardarNuevo : button
+    - btnCancelar : button
+    --
+    + formAgregarInsumoShow(listadoCategorias: array, listadoUnidades: array, listadoProveedores: array): void
+  }
+
+  class "formEditarInsumo" as f_edit {
+    - txtNombre : input[text]
+    - txtDescripcion : textarea
+    - cboCategoria : select
+    - cboUnidad : select
+    - cboProveedor : select
+    - txtCostoUnitario : input[number]
+    - txtStockMinimo : input[number]
+    - lblStockActual : label
+    - btnGuardarCambios : button
+    - btnCancelar : button
+    --
+    + formEditarInsumoShow(datosInsumo: array, listadoCategorias: array, listadoUnidades: array, listadoProveedores: array): void
+  }
+
+  class "getInsumo" as get_i {
+    + procesarPOST(): void
+    + validarBoton(btn: String): bool
+    + validarCampoBusqueda(textoBusqueda: String): bool
+    + validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): int
+  }
+
+  class "controlGestionarInsumo" as ctrl {
+    + mostrarListado(): void
+    + buscarInsumos(textoBusqueda: String): void
+    + mostrarFormularioAgregar(): void
+    + agregarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): void
+    + mostrarFormularioEditar(id_prod: int): void
+    + editarInsumo(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): void
+    + confirmarBaja(id_prod: int): void
+    + darBajaInsumo(id_prod: int): void
+    + cancelarOperacion(): void
+  }
+
+  f_gest --|> pant
+  f_add  --|> pant
+  f_edit --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "producto" as m_prod {
+    - id_prod : int (PK)
+    - nombre : String
+    - descripcion : String
+    - id_categoria : int (FK)
+    - id_unidad : int (FK)
+    - id_prov : int (FK)
+    - costo_unitario : double
+    - stock_minimo : int
+    - stock_fisico : int
+    - tipo : String
+    - estado : String
+    --
+    + obtenerInsumosActivos(): array
+    + obtenerInsumosFiltrados(textoBusqueda: String): array
+    + verificarNombreInsumoDuplicado(nombre: String): int
+    + registrarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): int
+    + obtenerDatosInsumo(id_prod: int): array
+    + verificarNombreEnOtroInsumo(nombre: String, id_prod: int): int
+    + actualizarInsumo(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): bool
+    + verificarExistenciaInsumoActiva(id_prod: int): int
+    + desactivarInsumo(id_prod: int): bool
+  }
+
+  class "categoria" as m_cat {
+    - id_categoria : int (PK)
+    - nombre : String
+    - estado : String
+    --
+    + obtenerCategoriasActivas(): array
+  }
+
+  class "unidad_medida" as m_uni {
+    - id_unidad : int (PK)
+    - nombre : String
+    - abreviatura : String
+    - estado : String
+    --
+    + obtenerUnidadesActivas(): array
+  }
+
+  class "proveedor" as m_prov {
+    - id_prov : int (PK)
+    - razon_social : String
+    - estado : String
+    --
+    + obtenerProveedoresActivos(): array
+  }
+
+  m_prod --|> db
+  m_cat  --|> db
+  m_uni  --|> db
+  m_prov --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx       --> ctrl      : mostrarListado()
+f_gest    --> get_i     : POST
+f_add     --> get_i     : POST
+f_edit    --> get_i     : POST
+b_confirm --> get_i     : POST
+get_i     --> ctrl      : delega operación
+get_i     --> b_msg     : viewMensajeSistemaShow()
+ctrl      --> f_gest    : formGestionarInsumoShow()
+ctrl      --> f_add     : formAgregarInsumoShow()
+ctrl      --> f_edit    : formEditarInsumoShow()
+ctrl      --> b_confirm : mensajeConfirmacionShow()
+ctrl      --> b_msg     : viewMensajeSistemaShow()
+ctrl      --> m_prod
+ctrl      --> m_cat
+ctrl      --> m_uni
+ctrl      --> m_prov
+
+@enduml

@@ -49,7 +49,6 @@ class "CI_MensajeSistema" as b_msg <<Frontera>> {
 class "CC_RegistrarMermaController" as ctrl <<Controlador>> {
   + validarBtnRegistrarMerma()
   + validarBoton()
-  + validarRolEncargadoAlmacen()
   + buscarItem()
   + validarTipoYBusqueda()
   + validarBtnConfirmarMerma()

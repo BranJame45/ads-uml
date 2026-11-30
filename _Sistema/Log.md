@@ -5,6 +5,10 @@ fecha: 2026-10-03
 ---
 # Bitácora de Cambios
 
+- **2026-11-28 (Sesión 10)**:
+  - Verificado `Trabajo aplicativo OFICIAL.mdl` (en Descargas) y la nueva carpeta `APPWEB/` (PHP + MySQL) junto con los entregables de Diseño de `UC01` y `UC04` (`DO. Diseno.txt`, `DS. Diseno.txt`).
+  - Documentada la metodología completa de Diseño (PlantUML ↔ `Trabajo aplicativo OFICIAL.mdl` `Design Model` ↔ `APPWEB/`) en `_Sistema/Reglas-Diseno-PlantUML-Rose.md` y actualizado `_Sistema/ESTADO.md`.
+
 - **2026-11-25 (Sesión 9)**:
   - Aprobados `UC04` y `UC10` en `Trabajo aplicativo DS.mdl` (orden MVC estricto, `SelfMessView`, barra única en entidades, `cancelarOperacion` enrutado por el controlador, parámetros tipados en `Analysis Model` y `DS`).
   - Investigado `Design Model` de `TrabajoOficialZegarra.mdl` (sin editar el archivo): extraída arquitectura `shared` (`pantalla`, `ViewMensajeSistema`, `mensajeConfirmacion`), `index*`, `get*`, `control*`, `form*` separados, `POST` y `Modelos` heredando de `conexion` (`conectarBD`/`desconectarBD`).

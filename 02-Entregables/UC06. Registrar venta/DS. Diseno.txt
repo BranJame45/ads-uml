@@ -1,0 +1,831 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC06: Registrar Venta
+
+actor "Vendedor" as vendedor
+boundary "formSeleccionCliente" as f_sel
+boundary "formCobroReserva" as f_cres
+boundary "formCatalogoCarrito" as f_cat
+boundary "formCobroFinal" as f_cfin
+boundary "formVistaComprobante" as f_comp
+boundary "mensajeConfirmacion" as b_confirm
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexRegistrarVenta" as idx
+control "getVenta" as get_v
+control "controlRegistrarVenta" as ctrl
+control "libreriaPDF" as lib_pdf
+entity "cliente" as m_cli
+entity "venta" as m_ven
+entity "detalle_venta" as m_det
+entity "producto" as m_prod
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+vendedor -> idx : activar(): void
+activate idx
+
+idx -> ctrl : mostrarSeleccionCliente(): void
+activate ctrl
+
+ctrl -> f_sel : formSeleccionClienteShow(): void
+activate f_sel
+f_sel -> pant : cabeceraShow("Selección de Cliente"): void
+activate pant
+f_sel -> pant : menuShow(): void
+f_sel -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== RAMA 1: BUSCAR CLIENTE (SIN isset POR DA) ===================
+group BUSCAR CLIENTE
+  f_sel -> get_v : POST(txtBuscarCliente: String, btnBuscarCliente: String)
+  activate get_v
+
+  get_v -> ctrl : buscarCliente(textoBusqueda: String): void
+  activate ctrl
+
+  ctrl -> m_cli : buscarClientePorDocONombre(textoBusqueda: String): array
+  activate m_cli
+  m_cli -> db : conectarBD(): void
+  activate db
+  db --> m_cli : conn
+  m_cli -> db : desconectarBD(): void
+  deactivate db
+  m_cli --> ctrl : datosCliente
+  deactivate m_cli
+
+  break si datosCliente es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Aviso", "Cliente no encontrado", "indexRegistrarVenta.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Aviso"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> f_sel : formSeleccionClienteShow(datosCliente: array): void
+  f_sel -> pant : cabeceraShow("Selección de Cliente"): void
+  activate pant
+  f_sel -> pant : menuShow(): void
+  f_sel -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_v
+end
+
+' =================== RAMA 2: COMPLETAR RESERVA EXISTENTE ===================
+group COMPLETAR RESERVA EXISTENTE
+  f_sel -> get_v : POST(id_cliente: int, btnCompletarReserva: String)
+  activate get_v
+
+  get_v -> get_v : validarBoton(btnCompletarReserva: String): bool
+
+  break si validarBoton() == false
+    get_v -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarVenta.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_v -> get_v : validarSeleccionCliente(id_cliente: int): bool
+
+  break si validarSeleccionCliente() == false
+    get_v -> b_msg : viewMensajeSistemaShow("Error", "Debe seleccionar un cliente para completar una reserva", "indexRegistrarVenta.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_v -> ctrl : iniciarCobroReserva(id_cliente: int): void
+  activate ctrl
+
+  ctrl -> m_ven : obtenerReservasPendientes(id_cliente: int): array
+  activate m_ven
+  m_ven -> db : conectarBD(): void
+  activate db
+  db --> m_ven : conn
+  m_ven -> db : desconectarBD(): void
+  deactivate db
+  m_ven --> ctrl : reservasPendientes
+  deactivate m_ven
+
+  break si reservasPendientes está vacía
+    ctrl -> b_msg : viewMensajeSistemaShow("Aviso", "El cliente no tiene reservas pendientes", "indexRegistrarVenta.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Aviso"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> m_det : obtenerDetalleReserva(id_venta: int): array
+  activate m_det
+  m_det -> db : conectarBD(): void
+  activate db
+  db --> m_det : conn
+  m_det -> db : desconectarBD(): void
+  deactivate db
+  m_det --> ctrl : detalleReserva
+  deactivate m_det
+
+  ctrl -> f_cres : formCobroReservaShow(datosReserva: array, detalleReserva: array): void
+  activate f_cres
+  f_cres -> pant : cabeceraShow("Cobro de Reserva"): void
+  activate pant
+  f_cres -> pant : menuShow(): void
+  f_cres -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_v
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_cres -> get_v : POST(btnCancelar: String)
+    activate get_v
+
+    get_v -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> f_sel : formSeleccionClienteShow(): void
+    f_sel -> pant : cabeceraShow("Selección de Cliente"): void
+    activate pant
+    f_sel -> pant : menuShow(): void
+    f_sel -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_v
+  else el usuario presiona btnConfirmarPago
+    f_cres -> get_v : POST(id_venta: int, metodo_pago: String, montoIngresado: double, saldoPendiente: double, btnConfirmarPago: String)
+    activate get_v
+
+    get_v -> get_v : validarBoton(btnConfirmarPago: String): bool
+
+    break si validarBoton() == false
+      get_v -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_v -> get_v : validarMontoReserva(montoIngresado: double, saldoPendiente: double): bool
+
+    break si validarMontoReserva() == false
+      get_v -> b_msg : viewMensajeSistemaShow("Error", "El monto debe cubrir el saldo completo de la reserva", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_v -> ctrl : confirmarPagoReserva(id_venta: int, metodo_pago: String, montoIngresado: double): void
+    activate ctrl
+
+    ctrl -> m_ven : registrarPago(id_venta: int, metodo_pago: String, monto: double): bool
+    activate m_ven
+    m_ven -> db : conectarBD(): void
+    activate db
+    db --> m_ven : conn
+    m_ven -> db : desconectarBD(): void
+    deactivate db
+    m_ven --> ctrl : confirmacionPago
+    deactivate m_ven
+
+    ctrl -> m_ven : actualizarVentaCompletada(id_venta: int): bool
+    activate m_ven
+    m_ven -> db : conectarBD(): void
+    activate db
+    db --> m_ven : conn
+    m_ven -> db : desconectarBD(): void
+    deactivate db
+    m_ven --> ctrl : confirmacionVenta
+    deactivate m_ven
+
+    ctrl -> m_prod : liberarYDescontarStock(id_prod: int, cantidad: int): bool
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : confirmacionStock
+    deactivate m_prod
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Venta completada. Comprobante generado", "indexRegistrarVenta.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> f_comp : formVistaComprobanteShow(datosComprobante: array): void
+    activate f_comp
+    f_comp -> pant : cabeceraShow("Comprobante de Venta"): void
+    activate pant
+    f_comp -> pant : menuShow(): void
+    f_comp -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_v
+
+    alt el usuario presiona btnImprimir
+      f_comp -> get_v : POST(id_venta: int, btnImprimir: String)
+      activate get_v
+      get_v -> ctrl : imprimirComprobante(id_venta: int): void
+      activate ctrl
+      deactivate ctrl
+      deactivate get_v
+    else el usuario presiona btnDescargarPDF
+      f_comp -> get_v : POST(id_venta: int, btnDescargarPDF: String)
+      activate get_v
+      get_v -> ctrl : descargarComprobantePDF(id_venta: int): void
+      activate ctrl
+      ctrl -> lib_pdf : instanciar(): libreriaPDF
+      activate lib_pdf
+      ctrl -> lib_pdf : renderizarTablaHTML(datosComprobante: array, columnas: array, titulo: String): String
+      lib_pdf --> ctrl : html
+      ctrl -> lib_pdf : generarYDescargarPDF(html: String): void
+      deactivate lib_pdf
+      deactivate ctrl
+      deactivate get_v
+    else el usuario presiona btnFinalizar
+      f_comp -> get_v : POST(btnFinalizar: String)
+      activate get_v
+      get_v -> ctrl : cancelarOperacion(): void
+      activate ctrl
+      ctrl -> f_sel : formSeleccionClienteShow(): void
+      f_sel -> pant : cabeceraShow("Selección de Cliente"): void
+      activate pant
+      f_sel -> pant : menuShow(): void
+      f_sel -> pant : pieShow(): void
+      deactivate pant
+      deactivate ctrl
+      deactivate get_v
+    end
+
+    deactivate f_comp
+  end
+
+  deactivate f_cres
+end
+
+' =================== RAMA 3: INICIAR NUEVA VENTA ===================
+group INICIAR NUEVA VENTA
+  f_sel -> get_v : POST(id_cliente: int, btnIniciarNuevaVenta: String)
+  activate get_v
+
+  get_v -> get_v : validarBoton(btnIniciarNuevaVenta: String): bool
+
+  break si validarBoton() == false
+    get_v -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarVenta.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_v -> get_v : validarSeleccionCliente(id_cliente: int): bool
+
+  opt si validarSeleccionCliente() == false (sin cliente seleccionado)
+    get_v -> ctrl : solicitarConfirmacionPublicoGeneral(): void
+    activate ctrl
+
+    ctrl -> b_confirm : mensajeConfirmacionShow("No se ha seleccionado cliente. Se emitirá una Boleta a Público General. ¿Está seguro?", 0, "getVenta.php"): void
+    activate b_confirm
+    b_confirm -> pant : cabeceraShow("Confirmación"): void
+    activate pant
+    b_confirm -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_v
+
+    alt el usuario presiona btnCancelar (camino negativo 1º)
+      b_confirm -> get_v : POST(btnCancelar: String)
+      activate get_v
+      get_v -> ctrl : cancelarOperacion(): void
+      activate ctrl
+      ctrl -> f_sel : formSeleccionClienteShow(): void
+      f_sel -> pant : cabeceraShow("Selección de Cliente"): void
+      activate pant
+      f_sel -> pant : menuShow(): void
+      f_sel -> pant : pieShow(): void
+      deactivate pant
+      deactivate ctrl
+      deactivate get_v
+      deactivate b_confirm
+    else el usuario presiona btnAceptar
+      b_confirm -> get_v : POST(btnAceptar: String)
+      activate get_v
+      deactivate b_confirm
+
+      get_v -> get_v : validarBoton(btnAceptar: String): bool
+
+      break si validarBoton() == false
+        get_v -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarVenta.php")
+        activate b_msg
+        b_msg -> pant : cabeceraShow("Error"): void
+        activate pant
+        b_msg -> pant : pieShow(): void
+        deactivate pant
+        deactivate b_msg
+      end
+    end
+  end
+
+  get_v -> ctrl : iniciarNuevaVenta(id_cliente: int): void
+  activate ctrl
+
+  ctrl -> m_prod : obtenerProductosDisponibles(): array
+  activate m_prod
+  m_prod -> db : conectarBD(): void
+  activate db
+  db --> m_prod : conn
+  m_prod -> db : desconectarBD(): void
+  deactivate db
+  m_prod --> ctrl : listadoProductos
+  deactivate m_prod
+
+  ctrl -> f_cat : formCatalogoCarritoShow(listadoProductos: array): void
+  activate f_cat
+  f_cat -> pant : cabeceraShow("Catálogo y Carrito"): void
+  activate pant
+  f_cat -> pant : menuShow(): void
+  f_cat -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_v
+
+  ' --- SUB-RAMA 3.1: BUSCAR ÍTEM (SIN isset POR DA) ---
+  group BUSCAR ÍTEM
+    f_cat -> get_v : POST(txtBuscarItem: String, btnBuscarItem: String)
+    activate get_v
+
+    get_v -> ctrl : buscarItem(textoBusqueda: String): void
+    activate ctrl
+
+    ctrl -> m_prod : obtenerProductosFiltrados(textoBusqueda: String): array
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : listadoFiltrado
+    deactivate m_prod
+
+    ctrl -> f_cat : formCatalogoCarritoShow(listadoFiltrado: array): void
+    f_cat -> pant : cabeceraShow("Catálogo y Carrito"): void
+    activate pant
+    f_cat -> pant : menuShow(): void
+    f_cat -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_v
+  end
+
+  ' --- SUB-RAMA 3.2: AGREGAR AL CARRITO ---
+  group AGREGAR AL CARRITO
+    f_cat -> get_v : POST(id_prod: int, cantidad: int, btnAgregarCarrito: String)
+    activate get_v
+
+    get_v -> get_v : validarBoton(btnAgregarCarrito: String): bool
+
+    break si validarBoton() == false
+      get_v -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_v -> get_v : validarCantidad(cantidad: int): int
+
+    break si validarCantidad() == 0
+      get_v -> b_msg : viewMensajeSistemaShow("Error", "La cantidad ingresada debe ser mayor a cero", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_v -> ctrl : agregarAlCarrito(id_prod: int, cantidad: int): void
+    activate ctrl
+
+    ctrl -> m_prod : verificarStockProducto(id_prod: int, cantidad: int): int
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : resultado
+    deactivate m_prod
+
+    break si resultado == 0
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "Stock inválido o insuficiente para la cantidad solicitada", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> f_cat : formCatalogoCarritoShow(carritoActualizado: array): void
+    f_cat -> pant : cabeceraShow("Catálogo y Carrito"): void
+    activate pant
+    f_cat -> pant : menuShow(): void
+    f_cat -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_v
+  end
+
+  ' --- SUB-RAMA 3.3: MODIFICAR CANTIDAD DEL CARRITO ---
+  group MODIFICAR CANTIDAD DEL CARRITO
+    f_cat -> get_v : POST(id_prod: int, cantidad: int, btnModificarCantidad: String)
+    activate get_v
+
+    get_v -> get_v : validarBoton(btnModificarCantidad: String): bool
+
+    break si validarBoton() == false
+      get_v -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_v -> get_v : validarCantidad(cantidad: int): int
+
+    break si validarCantidad() == 0
+      get_v -> b_msg : viewMensajeSistemaShow("Error", "La cantidad ingresada debe ser mayor a cero", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_v -> ctrl : modificarCantidadCarrito(id_prod: int, cantidad: int): void
+    activate ctrl
+
+    ctrl -> m_prod : verificarStockProducto(id_prod: int, cantidad: int): int
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : resultado
+    deactivate m_prod
+
+    break si resultado == 0
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "Stock inválido o insuficiente para la cantidad solicitada", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    ctrl -> f_cat : formCatalogoCarritoShow(carritoActualizado: array): void
+    f_cat -> pant : cabeceraShow("Catálogo y Carrito"): void
+    activate pant
+    f_cat -> pant : menuShow(): void
+    f_cat -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_v
+  end
+
+  ' --- SUB-RAMA 3.4: ELIMINAR ÍTEM DEL CARRITO ---
+  group ELIMINAR ÍTEM DEL CARRITO
+    f_cat -> get_v : POST(id_prod: int, btnEliminarItem: String)
+    activate get_v
+
+    get_v -> get_v : validarBoton(btnEliminarItem: String): bool
+
+    break si validarBoton() == false
+      get_v -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_v -> ctrl : eliminarItemCarrito(id_prod: int): void
+    activate ctrl
+
+    ctrl -> f_cat : formCatalogoCarritoShow(carritoActualizado: array): void
+    f_cat -> pant : cabeceraShow("Catálogo y Carrito"): void
+    activate pant
+    f_cat -> pant : menuShow(): void
+    f_cat -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_v
+  end
+
+  ' --- SUB-RAMA 3.5: PROCESAR VENTA ---
+  group PROCESAR VENTA
+    f_cat -> get_v : POST(tipoComprobante: String, btnProcesarVenta: String)
+    activate get_v
+
+    get_v -> get_v : validarBoton(btnProcesarVenta: String): bool
+
+    break si validarBoton() == false
+      get_v -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_v -> get_v : validarCarritoNoVacio(): bool
+
+    break si validarCarritoNoVacio() == false
+      get_v -> b_msg : viewMensajeSistemaShow("Error", "Debe agregar productos al carrito", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_v -> get_v : validarComprobanteCliente(tipoComprobante: String, id_cliente: int, tipo_documento: String): bool
+
+    break si validarComprobanteCliente() == false
+      get_v -> b_msg : viewMensajeSistemaShow("Error", "Para Factura requiere cliente con RUC y para Boleta cliente con DNI o Público General", "indexRegistrarVenta.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_v -> ctrl : procesarVenta(tipoComprobante: String): void
+    activate ctrl
+
+    ctrl -> f_cfin : formCobroFinalShow(resumenVenta: array): void
+    activate f_cfin
+    f_cfin -> pant : cabeceraShow("Cobro Final"): void
+    activate pant
+    f_cfin -> pant : menuShow(): void
+    f_cfin -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_v
+
+    alt el usuario presiona btnCancelar (camino negativo 1º)
+      f_cfin -> get_v : POST(btnCancelar: String)
+      activate get_v
+
+      get_v -> ctrl : cancelarOperacion(): void
+      activate ctrl
+
+      ctrl -> f_sel : formSeleccionClienteShow(): void
+      f_sel -> pant : cabeceraShow("Selección de Cliente"): void
+      activate pant
+      f_sel -> pant : menuShow(): void
+      f_sel -> pant : pieShow(): void
+      deactivate pant
+
+      deactivate ctrl
+      deactivate get_v
+    else el usuario presiona btnConfirmarTransaccion
+      f_cfin -> get_v : POST(metodo_pago: String, montoIngresado: double, totalGeneral: double, btnConfirmarTransaccion: String)
+      activate get_v
+
+      get_v -> get_v : validarBoton(btnConfirmarTransaccion: String): bool
+
+      break si validarBoton() == false
+        get_v -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexRegistrarVenta.php")
+        activate b_msg
+        b_msg -> pant : cabeceraShow("Error"): void
+        activate pant
+        b_msg -> pant : pieShow(): void
+        deactivate pant
+        deactivate b_msg
+      end
+
+      get_v -> ctrl : confirmarTransaccion(metodo_pago: String, montoIngresado: double, totalGeneral: double): void
+      activate ctrl
+
+      alt si montoIngresado < totalGeneral (Crear Reserva)
+        ctrl -> m_ven : registrarVenta(id_cliente: int, id_usuario: int, num_comprobante: String, tipo_comprobante: String, total: double, adelanto: double, saldo: double, metodo_pago: String, estado: String): int
+        activate m_ven
+        m_ven -> db : conectarBD(): void
+        activate db
+        db --> m_ven : conn
+        m_ven -> db : desconectarBD(): void
+        deactivate db
+        m_ven --> ctrl : id_venta
+        deactivate m_ven
+
+        ctrl -> m_det : registrarDetalleVenta(id_venta: int, id_prod: int, cantidad: int, precio_unitario: double, subtotal: double): bool
+        activate m_det
+        m_det -> db : conectarBD(): void
+        activate db
+        db --> m_det : conn
+        m_det -> db : desconectarBD(): void
+        deactivate db
+        m_det --> ctrl : confirmacionDetalle
+        deactivate m_det
+
+        ctrl -> m_prod : separarStockProducto(id_prod: int, cantidad: int): bool
+        activate m_prod
+        m_prod -> db : conectarBD(): void
+        activate db
+        db --> m_prod : conn
+        m_prod -> db : desconectarBD(): void
+        deactivate db
+        m_prod --> ctrl : confirmacionStock
+        deactivate m_prod
+
+        ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Reserva registrada con éxito", "indexRegistrarVenta.php")
+        activate b_msg
+        b_msg -> pant : cabeceraShow("Éxito"): void
+        activate pant
+        b_msg -> pant : pieShow(): void
+        deactivate pant
+        deactivate b_msg
+
+        ctrl -> f_sel : formSeleccionClienteShow(): void
+        f_sel -> pant : cabeceraShow("Selección de Cliente"): void
+        activate pant
+        f_sel -> pant : menuShow(): void
+        f_sel -> pant : pieShow(): void
+        deactivate pant
+
+        deactivate ctrl
+        deactivate get_v
+      else si montoIngresado >= totalGeneral (Venta Total)
+        ctrl -> m_ven : registrarPago(id_venta: int, metodo_pago: String, monto: double): bool
+        activate m_ven
+        m_ven -> db : conectarBD(): void
+        activate db
+        db --> m_ven : conn
+        m_ven -> db : desconectarBD(): void
+        deactivate db
+        m_ven --> ctrl : confirmacionPago
+        deactivate m_ven
+
+        ctrl -> m_ven : obtenerCorrelativoComprobante(tipo_comprobante: String): String
+        activate m_ven
+        m_ven -> db : conectarBD(): void
+        activate db
+        db --> m_ven : conn
+        m_ven -> db : desconectarBD(): void
+        deactivate db
+        m_ven --> ctrl : num_comprobante
+        deactivate m_ven
+
+        ctrl -> m_ven : registrarVenta(id_cliente: int, id_usuario: int, num_comprobante: String, tipo_comprobante: String, total: double, adelanto: double, saldo: double, metodo_pago: String, estado: String): int
+        activate m_ven
+        m_ven -> db : conectarBD(): void
+        activate db
+        db --> m_ven : conn
+        m_ven -> db : desconectarBD(): void
+        deactivate db
+        m_ven --> ctrl : id_venta
+        deactivate m_ven
+
+        ctrl -> m_det : registrarDetalleVenta(id_venta: int, id_prod: int, cantidad: int, precio_unitario: double, subtotal: double): bool
+        activate m_det
+        m_det -> db : conectarBD(): void
+        activate db
+        db --> m_det : conn
+        m_det -> db : desconectarBD(): void
+        deactivate db
+        m_det --> ctrl : confirmacionDetalle
+        deactivate m_det
+
+        ctrl -> m_prod : descontarStockFisico(id_prod: int, cantidad: int): bool
+        activate m_prod
+        m_prod -> db : conectarBD(): void
+        activate db
+        db --> m_prod : conn
+        m_prod -> db : desconectarBD(): void
+        deactivate db
+        m_prod --> ctrl : confirmacionStock
+        deactivate m_prod
+
+        ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Venta registrada. Comprobante generado", "indexRegistrarVenta.php")
+        activate b_msg
+        b_msg -> pant : cabeceraShow("Éxito"): void
+        activate pant
+        b_msg -> pant : pieShow(): void
+        deactivate pant
+        deactivate b_msg
+
+        ctrl -> f_comp : formVistaComprobanteShow(datosComprobante: array): void
+        activate f_comp
+        f_comp -> pant : cabeceraShow("Comprobante de Venta"): void
+        activate pant
+        f_comp -> pant : menuShow(): void
+        f_comp -> pant : pieShow(): void
+        deactivate pant
+
+        deactivate ctrl
+        deactivate get_v
+
+        alt el usuario presiona btnImprimir
+          f_comp -> get_v : POST(id_venta: int, btnImprimir: String)
+          activate get_v
+          get_v -> ctrl : imprimirComprobante(id_venta: int): void
+          activate ctrl
+          deactivate ctrl
+          deactivate get_v
+        else el usuario presiona btnDescargarPDF
+          f_comp -> get_v : POST(id_venta: int, btnDescargarPDF: String)
+          activate get_v
+          get_v -> ctrl : descargarComprobantePDF(id_venta: int): void
+          activate ctrl
+          ctrl -> lib_pdf : instanciar(): libreriaPDF
+          activate lib_pdf
+          ctrl -> lib_pdf : renderizarTablaHTML(datosComprobante: array, columnas: array, titulo: String): String
+          lib_pdf --> ctrl : html
+          ctrl -> lib_pdf : generarYDescargarPDF(html: String): void
+          deactivate lib_pdf
+          deactivate ctrl
+          deactivate get_v
+        else el usuario presiona btnFinalizar
+          f_comp -> get_v : POST(btnFinalizar: String)
+          activate get_v
+          get_v -> ctrl : cancelarOperacion(): void
+          activate ctrl
+          ctrl -> f_sel : formSeleccionClienteShow(): void
+          f_sel -> pant : cabeceraShow("Selección de Cliente"): void
+          activate pant
+          f_sel -> pant : menuShow(): void
+          f_sel -> pant : pieShow(): void
+          deactivate pant
+          deactivate ctrl
+          deactivate get_v
+        end
+
+        deactivate f_comp
+      end
+    end
+
+    deactivate f_cfin
+  end
+
+  deactivate f_cat
+end
+
+deactivate f_sel
+
+@enduml

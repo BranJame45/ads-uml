@@ -1,0 +1,160 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC04: Gestionar Usuarios
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  b_msg --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO DE SEGURIDAD (UC04)
+' ============================================================
+package "Módulo de Seguridad" {
+  class "indexGestionarUsuario" as idx {
+    + activar(): void
+  }
+
+  class "formGestionarUsuario" as f_gest {
+    - listadoUsuarios : table
+    - txtBuscador : input[text]
+    - btnBuscar : button
+    - btnNuevoUsuario : button
+    - btnEditarUsuario : button
+    - btnCambiarEstado : button
+    --
+    + formGestionarUsuarioShow(listadoUsuarios: array, textoBusqueda: String): void
+  }
+
+  class "formAgregarUsuario" as f_add {
+    - txtDNI : input[text]
+    - txtNombreCompleto : input[text]
+    - txtUsername : input[text]
+    - txtPassword : input[password]
+    - chkRoles : checkbox[]
+    - btnGuardarNuevo : button
+    - btnCancelar : button
+    --
+    + formAgregarUsuarioShow(): void
+  }
+
+  class "formEditarUsuario" as f_edit {
+    - lblDNI : label
+    - txtNombreCompleto : input[text]
+    - txtUsername : input[text]
+    - txtPassword : input[password]
+    - chkRoles : checkbox[]
+    - btnGuardarCambios : button
+    - btnCancelar : button
+    --
+    + formEditarUsuarioShow(datosUsuario: array): void
+  }
+
+  class "getUsuario" as get_u {
+    + validarBoton(btn: String): bool
+    + validarCampoBusqueda(textoBusqueda: String): bool
+    + validarCampos(documento: String, nombre_completo: String, username: String, password: String): int
+    + validarCamposEdicion(nombre_completo: String, username: String): int
+    + validarRolesSeleccionados(roles: array): bool
+  }
+
+  class "controlGestionarUsuario" as ctrl {
+    + mostrarListado(): void
+    + buscarUsuarios(textoBusqueda: String): void
+    + mostrarFormularioAgregar(): void
+    + agregarUsuario(documento: String, nombre_completo: String, username: String, password: String, roles: array): void
+    + mostrarFormularioEditar(id_usu: int): void
+    + editarUsuario(id_usu: int, nombre_completo: String, username: String, password: String, roles: array): void
+    + cambiarEstadoUsuario(id_usu: int): void
+    + cancelarOperacion(): void
+    + encriptarPassword(password: String): String
+  }
+
+  f_gest --|> pant
+  f_add --|> pant
+  f_edit --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "usuario" as m_usu {
+    - id_usu : int (PK)
+    - documento : String
+    - nombre_completo : String
+    - username : String
+    - password : String
+    - estado : String
+    --
+    + obtenerUsuarios(): array
+    + obtenerUsuariosFiltrados(textoBusqueda: String): array
+    + verificarDocumentoDuplicado(documento: String): int
+    + registrarUsuario(documento: String, nombre_completo: String, username: String, passwordHash: String): int
+    + obtenerDatosUsuario(id_usu: int): array
+    + actualizarUsuario(id_usu: int, nombre_completo: String, username: String): bool
+    + actualizarPassword(id_usu: int, passwordHash: String): bool
+    + obtenerEstadoUsuario(id_usu: int): String
+    + cambiarEstadoUsuario(id_usu: int, nuevoEstado: String): bool
+  }
+
+  class "usuario_rol" as m_urol {
+    - id_usu : int (PK, FK)
+    - id_rol : int (PK, FK)
+    --
+    + registrarRolesUsuario(id_usu: int, roles: array): bool
+    + actualizarRolesUsuario(id_usu: int, roles: array): bool
+  }
+
+  m_usu --|> db
+  m_urol --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx    --> ctrl   : mostrarListado()
+f_gest --> get_u  : POST
+f_add  --> get_u  : POST
+f_edit --> get_u  : POST
+get_u  --> ctrl   : delega operación
+get_u  --> b_msg  : viewMensajeSistemaShow()
+ctrl   --> f_gest : formGestionarUsuarioShow()
+ctrl   --> f_add  : formAgregarUsuarioShow()
+ctrl   --> f_edit : formEditarUsuarioShow()
+ctrl   --> b_msg  : viewMensajeSistemaShow()
+ctrl   --> m_usu
+ctrl   --> m_urol
+
+@enduml

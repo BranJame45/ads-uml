@@ -67,7 +67,6 @@ class "CI_MensajeSistema" as b_msg <<Frontera>> {
 class "CC_GestionarMovimientosController" as ctrl <<Controlador>> {
   + validarBtnGestionarMovimientos()
   + validarBoton()
-  + validarRolEncargadoAlmacen()
   + filtrarMovimientos()
   + validarBtnVerDetalle()
   + validarBtnAnularMovimiento()

@@ -1,0 +1,167 @@
+@startuml
+skinparam ClassBackgroundColor #FFFFE0
+skinparam ClassBorderColor #8B0000
+skinparam ArrowColor #8B0000
+skinparam ClassStereotypeFontColor #8B0000
+skinparam ClassHeaderBackgroundColor #F5E6E6
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DO_Diseño - UC07: Atender Reclamo y Devolución
+
+' ============================================================
+' PAQUETE SHARED
+' ============================================================
+package "shared" {
+  class "pantalla" as pant {
+    + cabeceraShow(titulo: String): void
+    + menuShow(): void
+    + pieShow(): void
+  }
+
+  class "ViewMensajeSistema" as b_msg {
+    - lblTitulo : JLabel
+    - lblDescripcion : JLabel
+    - btnAceptar : JButton
+    --
+    + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
+  }
+
+  b_msg --|> pant
+}
+
+' ============================================================
+' PAQUETE MÓDULO VENTAS (UC07)
+' ============================================================
+package "Módulo Ventas" {
+  class "indexAtenderReclamo" as idx {
+    + activar(): void
+  }
+
+  class "formAtenderReclamo" as f_atend {
+    - txtComprobante : input[text]
+    - btnBuscarVenta : button
+    - lblFecha : label
+    - lblCliente : label
+    - lblTotal : label
+    - listadoDetalleVenta : table
+    - btnRegistrarReclamo : button
+    --
+    + formAtenderReclamoShow(datosVenta: array, detalleVenta: array): void
+  }
+
+  class "formRegistrarReclamo" as f_reg {
+    - cboProducto : select
+    - txtCantidad : input[number]
+    - txtMotivo : textarea
+    - cboTipoResolucion : select
+    - lblMontoDevuelto : label
+    - btnConfirmarReclamo : button
+    - btnCancelar : button
+    --
+    + formRegistrarReclamoShow(datosVenta: array, detalleVenta: array): void
+  }
+
+  class "getReclamo" as get_r {
+    + procesarPOST(): void
+    + validarBoton(btn: String): bool
+    + validarCampoBusqueda(num_comprobante: String): bool
+    + validarVentaSeleccionada(id_venta: int): bool
+    + validarCamposReclamo(id_prod: int, cantidad: int, motivo: String, tipo_resolucion: String): int
+    + validarCantidadReclamo(cantidad: int, cantidadVendida: int): bool
+  }
+
+  class "controlAtenderReclamo" as ctrl {
+    + mostrarVentanaReclamo(): void
+    + buscarVenta(num_comprobante: String): void
+    + mostrarFormularioReclamo(id_venta: int): void
+    + registrarReclamo(id_venta: int, id_prod: int, id_usuario: int, cantidad: int, precio_unitario: double, motivo: String, tipo_resolucion: String): void
+    + calcularMontoDevuelto(tipo_resolucion: String, cantidad: int, precio_unitario: double): double
+    + cancelarOperacion(): void
+  }
+
+  f_atend --|> pant
+  f_reg   --|> pant
+}
+
+' ============================================================
+' PAQUETE MODELOS
+' ============================================================
+package "Modelos" {
+  class "conexion" as db {
+    + conectarBD(): void
+    + desconectarBD(): void
+    + beginTransaction(): void
+    + commit(): void
+    + rollBack(): void
+  }
+
+  class "venta" as m_ven {
+    - id_venta : int (PK)
+    - id_cliente : int (FK)
+    - fecha : String
+    - num_comprobante : String
+    - total : double
+    - estado : String
+    --
+    + obtenerVentaPorComprobante(num_comprobante: String): array
+  }
+
+  class "detalle_venta" as m_det {
+    - id_detalle_venta : int (PK)
+    - id_venta : int (FK)
+    - id_prod : int (FK)
+    - cantidad : int
+    - precio_unitario : double
+    - subtotal : double
+    --
+    + obtenerDetalleVenta(id_venta: int): array
+  }
+
+  class "reclamo" as m_rec {
+    - id_reclamo : int (PK)
+    - id_venta : int (FK)
+    - id_prod : int (FK)
+    - id_usuario : int (FK)
+    - motivo : String
+    - cantidad : int
+    - fecha : String
+    - tipo_resolucion : String
+    - monto_devuelto : double
+    - estado : String
+    --
+    + registrarReclamo(id_venta: int, id_prod: int, id_usuario: int, motivo: String, cantidad: int, tipo_resolucion: String, monto_devuelto: double): int
+  }
+
+  class "producto" as m_prod {
+    - id_prod : int (PK)
+    - nombre : String
+    - stock_fisico : int
+    --
+    + sumarStockFisico(id_prod: int, cantidad: int): bool
+    + descontarStockFisico(id_prod: int, cantidad: int): bool
+  }
+
+  m_ven  --|> db
+  m_det  --|> db
+  m_rec  --|> db
+  m_prod --|> db
+}
+
+' ============================================================
+' DEPENDENCIAS / ASOCIACIONES DE DISEÑO
+' ============================================================
+idx     --> ctrl    : mostrarVentanaReclamo()
+f_atend --> get_r   : POST
+f_reg   --> get_r   : POST
+get_r   --> ctrl    : delega operación
+get_r   --> b_msg   : viewMensajeSistemaShow()
+ctrl    --> f_atend : formAtenderReclamoShow()
+ctrl    --> f_reg   : formRegistrarReclamoShow()
+ctrl    --> b_msg   : viewMensajeSistemaShow()
+ctrl    --> m_ven
+ctrl    --> m_det
+ctrl    --> m_rec
+ctrl    --> m_prod
+
+@enduml

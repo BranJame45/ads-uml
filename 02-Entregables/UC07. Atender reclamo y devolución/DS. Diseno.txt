@@ -1,0 +1,267 @@
+@startuml
+!pragma teoz true
+skinparam sequenceArrowColor #8B0000
+skinparam sequenceLifeLineBorderColor #8B0000
+skinparam sequenceParticipantBorderColor #8B0000
+skinparam sequenceParticipantBackgroundColor #FFFFE0
+skinparam sequenceActorBorderColor #8B0000
+skinparam sequenceGroupBorderColor #8B0000
+skinparam shadowing false
+skinparam DefaultFontName Arial
+
+title DS_Diseño - UC07: Atender Reclamo y Devolución
+
+actor "Vendedor" as vendedor
+boundary "formAtenderReclamo" as f_atend
+boundary "formRegistrarReclamo" as f_reg
+boundary "ViewMensajeSistema" as b_msg
+boundary "pantalla" as pant
+control "indexAtenderReclamo" as idx
+control "getReclamo" as get_r
+control "controlAtenderReclamo" as ctrl
+entity "venta" as m_ven
+entity "detalle_venta" as m_det
+entity "reclamo" as m_rec
+entity "producto" as m_prod
+database "conexion" as db
+
+' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
+vendedor -> idx : activar(): void
+activate idx
+
+idx -> ctrl : mostrarVentanaReclamo(): void
+activate ctrl
+
+ctrl -> f_atend : formAtenderReclamoShow(): void
+activate f_atend
+f_atend -> pant : cabeceraShow("Atender Reclamo y Devolución"): void
+activate pant
+f_atend -> pant : menuShow(): void
+f_atend -> pant : pieShow(): void
+deactivate pant
+
+deactivate ctrl
+deactivate idx
+
+' =================== RAMA 1: BUSCAR VENTA (SIN isset POR DA) ===================
+group BUSCAR VENTA
+  f_atend -> get_r : POST(txtComprobante: String, btnBuscarVenta: String)
+  activate get_r
+
+  get_r -> get_r : validarCampoBusqueda(num_comprobante: String): bool
+
+  break si validarCampoBusqueda() == false
+    get_r -> b_msg : viewMensajeSistemaShow("Error", "Debe ingresar un número de comprobante para buscar", "indexAtenderReclamo.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_r -> ctrl : buscarVenta(num_comprobante: String): void
+  activate ctrl
+
+  ctrl -> m_ven : obtenerVentaPorComprobante(num_comprobante: String): array
+  activate m_ven
+  m_ven -> db : conectarBD(): void
+  activate db
+  db --> m_ven : conn
+  m_ven -> db : desconectarBD(): void
+  deactivate db
+  m_ven --> ctrl : datosVenta
+  deactivate m_ven
+
+  break si datosVenta es null
+    ctrl -> b_msg : viewMensajeSistemaShow("Aviso", "No se encontró una venta completada con ese comprobante", "indexAtenderReclamo.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Aviso"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  ctrl -> m_det : obtenerDetalleVenta(id_venta: int): array
+  activate m_det
+  m_det -> db : conectarBD(): void
+  activate db
+  db --> m_det : conn
+  m_det -> db : desconectarBD(): void
+  deactivate db
+  m_det --> ctrl : detalleVenta
+  deactivate m_det
+
+  ctrl -> f_atend : formAtenderReclamoShow(datosVenta: array, detalleVenta: array): void
+  f_atend -> pant : cabeceraShow("Atender Reclamo y Devolución"): void
+  activate pant
+  f_atend -> pant : menuShow(): void
+  f_atend -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_r
+end
+
+' =================== RAMA 2: REGISTRAR RECLAMO Y DEVOLUCIÓN ===================
+group REGISTRAR RECLAMO Y DEVOLUCIÓN
+  f_atend -> get_r : POST(id_venta: int, btnRegistrarReclamo: String)
+  activate get_r
+
+  get_r -> get_r : validarBoton(btnRegistrarReclamo: String): bool
+
+  break si validarBoton() == false
+    get_r -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexAtenderReclamo.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_r -> get_r : validarVentaSeleccionada(id_venta: int): bool
+
+  break si validarVentaSeleccionada() == false
+    get_r -> b_msg : viewMensajeSistemaShow("Error", "Debe buscar y seleccionar una venta primero", "indexAtenderReclamo.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Error"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+  end
+
+  get_r -> ctrl : mostrarFormularioReclamo(id_venta: int): void
+  activate ctrl
+
+  ctrl -> f_reg : formRegistrarReclamoShow(datosVenta: array, detalleVenta: array): void
+  activate f_reg
+  f_reg -> pant : cabeceraShow("Registrar Reclamo"): void
+  activate pant
+  f_reg -> pant : menuShow(): void
+  f_reg -> pant : pieShow(): void
+  deactivate pant
+
+  deactivate ctrl
+  deactivate get_r
+
+  alt el usuario presiona btnCancelar (camino negativo 1º)
+    f_reg -> get_r : POST(btnCancelar: String)
+    activate get_r
+
+    get_r -> ctrl : cancelarOperacion(): void
+    activate ctrl
+
+    ctrl -> f_atend : formAtenderReclamoShow(): void
+    f_atend -> pant : cabeceraShow("Atender Reclamo y Devolución"): void
+    activate pant
+    f_atend -> pant : menuShow(): void
+    f_atend -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_r
+  else el usuario presiona btnConfirmarReclamo
+    f_reg -> get_r : POST(id_venta: int, id_prod: int, cantidad: int, cantidadVendida: int, precio_unitario: double, motivo: String, tipo_resolucion: String, btnConfirmarReclamo: String)
+    activate get_r
+
+    get_r -> get_r : validarBoton(btnConfirmarReclamo: String): bool
+
+    break si validarBoton() == false
+      get_r -> b_msg : viewMensajeSistemaShow("Error", "Acceso no permitido", "indexAtenderReclamo.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_r -> get_r : validarCamposReclamo(id_prod: int, cantidad: int, motivo: String, tipo_resolucion: String): int
+
+    break si validarCamposReclamo() == 0
+      get_r -> b_msg : viewMensajeSistemaShow("Error", "Debe seleccionar producto, ingresar cantidad, motivo y tipo de resolución", "indexAtenderReclamo.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_r -> get_r : validarCantidadReclamo(cantidad: int, cantidadVendida: int): bool
+
+    break si validarCantidadReclamo() == false
+      get_r -> b_msg : viewMensajeSistemaShow("Error", "La cantidad debe ser mayor a cero y no superar lo vendido", "indexAtenderReclamo.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
+    get_r -> ctrl : registrarReclamo(id_venta: int, id_prod: int, id_usuario: int, cantidad: int, precio_unitario: double, motivo: String, tipo_resolucion: String): void
+    activate ctrl
+
+    ctrl -> ctrl : calcularMontoDevuelto(tipo_resolucion: String, cantidad: int, precio_unitario: double): double
+
+    ctrl -> m_rec : registrarReclamo(id_venta: int, id_prod: int, id_usuario: int, motivo: String, cantidad: int, tipo_resolucion: String, monto_devuelto: double): int
+    activate m_rec
+    m_rec -> db : conectarBD(): void
+    activate db
+    db --> m_rec : conn
+    m_rec -> db : desconectarBD(): void
+    deactivate db
+    m_rec --> ctrl : id_reclamo
+    deactivate m_rec
+
+    ctrl -> m_prod : sumarStockFisico(id_prod: int, cantidad: int): bool
+    activate m_prod
+    m_prod -> db : conectarBD(): void
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : confirmacionStock
+    deactivate m_prod
+
+    opt si tipo_resolucion == 'Cambio de producto'
+      ctrl -> m_prod : descontarStockFisico(id_prod: int, cantidad: int): bool
+      activate m_prod
+      m_prod -> db : conectarBD(): void
+      activate db
+      db --> m_prod : conn
+      m_prod -> db : desconectarBD(): void
+      deactivate db
+      m_prod --> ctrl : confirmacionReemplazo
+      deactivate m_prod
+    end
+
+    ctrl -> b_msg : viewMensajeSistemaShow("Éxito", "Reclamo y devolución registrados correctamente", "indexAtenderReclamo.php")
+    activate b_msg
+    b_msg -> pant : cabeceraShow("Éxito"): void
+    activate pant
+    b_msg -> pant : pieShow(): void
+    deactivate pant
+    deactivate b_msg
+
+    ctrl -> f_atend : formAtenderReclamoShow(): void
+    f_atend -> pant : cabeceraShow("Atender Reclamo y Devolución"): void
+    activate pant
+    f_atend -> pant : menuShow(): void
+    f_atend -> pant : pieShow(): void
+    deactivate pant
+
+    deactivate ctrl
+    deactivate get_r
+  end
+
+  deactivate f_reg
+end
+
+deactivate f_atend
+
+@enduml
