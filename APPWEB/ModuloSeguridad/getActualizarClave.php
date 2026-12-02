@@ -22,9 +22,13 @@ class getActualizarClave
     {
         return mb_strlen($claveNueva, 'UTF-8') >= 8;
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getActualizarClave();
+
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
@@ -46,7 +50,7 @@ class getActualizarClave
         }
 
         $btnGuardar = (string)($_POST['btnGuardar'] ?? '');
-        if (!$this->validarBoton($btnGuardar)) {
+        if (!$get->validarBoton($btnGuardar)) {
             (new ViewMensajeSistema())->viewMensajeSistemaShow(
                 'Error',
                 'Acceso no permitido',
@@ -58,7 +62,7 @@ class getActualizarClave
         $claveActual = trim((string)($_POST['claveActual'] ?? ''));
         $claveNueva = trim((string)($_POST['claveNueva'] ?? ''));
 
-        if ($this->validarCampos($claveActual, $claveNueva) === 0) {
+        if ($get->validarCampos($claveActual, $claveNueva) === 0) {
             (new ViewMensajeSistema())->viewMensajeSistemaShow(
                 'Error',
                 'Debe completar la contraseña actual y la nueva contraseña',
@@ -67,7 +71,7 @@ class getActualizarClave
             return;
         }
 
-        if (!$this->validarLongitudClave($claveNueva)) {
+        if (!$get->validarLongitudClave($claveNueva)) {
             (new ViewMensajeSistema())->viewMensajeSistemaShow(
                 'Error',
                 'La nueva contraseña debe tener al menos 8 caracteres',
@@ -87,9 +91,6 @@ class getActualizarClave
         }
 
         $control->actualizarClave($id_usu, $claveActual, $claveNueva);
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getActualizarClave())->procesarPOST();
+    
+    })();
 }

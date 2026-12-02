@@ -98,7 +98,7 @@ group AGREGAR INSUMO
     encargado -> b_form : clickCancelar(btnCancelar: String)
     b_form --> encargado : Cerrar modal y mantener vista actual
   else el usuario presiona btnGuardarNuevo
-    encargado -> b_form : ingresarDatos(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int, btnGuardarNuevo: String)
+    encargado -> b_form : ingresarDatos(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double, btnGuardarNuevo: String)
     b_form -> ctrl : validarBtnGuardarNuevo(btnGuardarNuevo: String): bool
 
     ctrl -> ctrl : validarBoton(btnGuardarNuevo: String): bool
@@ -108,11 +108,11 @@ group AGREGAR INSUMO
       b_msg --> encargado : [Error] Acceso no permitido
     end
 
-    ctrl -> ctrl : validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): int
+    ctrl -> ctrl : validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): int
 
     break si validarCampos() == 0
       ctrl -> b_msg : CI_MensajeSistemaShow(msg: String, descripcion: String, link: String)
-      b_msg --> encargado : [Error] Todos los campos obligatorios deben estar completos
+      b_msg --> encargado : [Error] El nombre, categoría, unidad, proveedor, stock mínimo y precio de costo son obligatorios
     end
 
     ctrl -> e_producto : verificarNombreInsumoDuplicado(nombre: String): int
@@ -125,7 +125,7 @@ group AGREGAR INSUMO
       b_msg --> encargado : [Error] Ya existe un insumo registrado con ese nombre
     end
 
-    ctrl -> e_producto : registrarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): int
+    ctrl -> e_producto : registrarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): int
     activate e_producto
     e_producto --> ctrl : id_prod
     deactivate e_producto
@@ -190,7 +190,7 @@ group EDITAR INSUMO
     encargado -> b_form : clickCancelar(btnCancelar: String)
     b_form --> encargado : Cerrar modal y mantener vista actual
   else el usuario presiona btnGuardarCambios
-    encargado -> b_form : modificarDatos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int, btnGuardarCambios: String)
+    encargado -> b_form : modificarDatos(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double, btnGuardarCambios: String)
     b_form -> ctrl : validarBtnGuardarCambios(btnGuardarCambios: String): bool
 
     ctrl -> ctrl : validarBoton(btnGuardarCambios: String): bool
@@ -200,11 +200,11 @@ group EDITAR INSUMO
       b_msg --> encargado : [Error] Acceso no permitido
     end
 
-    ctrl -> ctrl : validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): int
+    ctrl -> ctrl : validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): int
 
     break si validarCampos() == 0
       ctrl -> b_msg : CI_MensajeSistemaShow(msg: String, descripcion: String, link: String)
-      b_msg --> encargado : [Error] Todos los campos obligatorios deben estar completos
+      b_msg --> encargado : [Error] El nombre, categoría, unidad, proveedor, stock mínimo y precio de costo son obligatorios
     end
 
     ctrl -> e_producto : verificarNombreEnOtroInsumo(nombre: String, id_prod: int): int
@@ -217,7 +217,7 @@ group EDITAR INSUMO
       b_msg --> encargado : [Error] El nombre ya está siendo usado por otro insumo
     end
 
-    ctrl -> e_producto : actualizarInsumo(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): bool
+    ctrl -> e_producto : actualizarInsumo(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): bool
     activate e_producto
     e_producto --> ctrl : confirmacion
     deactivate e_producto

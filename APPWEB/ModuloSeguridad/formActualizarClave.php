@@ -17,7 +17,7 @@ class formActualizarClave extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Seguridad</span>
-                <h1>Actualizar Contraseña</h1>
+                <h1>Actualizar Clave</h1>
                 <p>Ingrese su contraseña actual y defina una nueva contraseña de al menos 8 caracteres.</p>
             </div>
             <form action="getActualizarClave.php" method="POST" class="form-stack" autocomplete="off">

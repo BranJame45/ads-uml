@@ -104,6 +104,7 @@ class controlGestionarProducto
     public function editarProducto(
         int $id_prod,
         string $nombre,
+        string $descripcion,
         int $id_categoria,
         int $id_unidad,
         float $precio_venta,
@@ -124,6 +125,7 @@ class controlGestionarProducto
         $modeloProducto->actualizarProducto(
             $id_prod,
             $nombre,
+            $descripcion,
             $id_categoria,
             $id_unidad,
             $precio_venta,

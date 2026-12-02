@@ -13,9 +13,9 @@ class producto extends conexion
     private int $id_prov = 0;
     private float $costo_unitario = 0.0;
     private float $precio_venta = 0.0;
-    private int $stock_minimo = 0;
-    private int $stock_fisico = 0;
-    private int $stock_separado = 0;
+    private float $stock_minimo = 0.0;
+    private float $stock_fisico = 0.0;
+    private float $stock_separado = 0.0;
     private string $tipo = '';
     private string $estado = '';
 
@@ -126,6 +126,7 @@ class producto extends conexion
     public function actualizarProducto(
         int $id_prod,
         string $nombre,
+        string $descripcion,
         int $id_categoria,
         int $id_unidad,
         float $precio_venta,
@@ -134,10 +135,10 @@ class producto extends conexion
         try {
             $pdo = $this->conectarBD();
             $sql = 'UPDATE Producto
-                    SET nombre = ?, id_categoria = ?, id_unidad = ?, precio_venta = ?, stock_minimo = ?
+                    SET nombre = ?, descripcion = ?, id_categoria = ?, id_unidad = ?, precio_venta = ?, stock_minimo = ?
                     WHERE id_prod = ?';
             $stmt = $pdo->prepare($sql);
-            return $stmt->execute([$nombre, $id_categoria, $id_unidad, $precio_venta, $stock_minimo, $id_prod]);
+            return $stmt->execute([$nombre, $descripcion, $id_categoria, $id_unidad, $precio_venta, $stock_minimo, $id_prod]);
         } finally {
             $this->desconectarBD();
         }
@@ -172,6 +173,25 @@ class producto extends conexion
         }
     }
 
+    public function obtenerProductosCatalogoFiltrados(string $textoBusqueda): array
+    {
+        try {
+            $pdo = $this->conectarBD();
+            $like = '%' . $textoBusqueda . '%';
+            $sql = "SELECT p.id_prod, p.codigo, p.nombre, c.nombre AS categoria, p.precio_venta, p.stock_fisico
+                    FROM Producto p
+                    INNER JOIN Categoria c ON p.id_categoria = c.id_categoria
+                    WHERE p.tipo = 'Terminado' AND p.estado = 'Activo'
+                      AND (p.nombre LIKE ? OR p.codigo = ? OR c.nombre LIKE ?)
+                    ORDER BY p.nombre";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$like, $textoBusqueda, $like]);
+            return $stmt->fetchAll();
+        } finally {
+            $this->desconectarBD();
+        }
+    }
+
     public function verificarStockProducto(int $id_prod, int $cantidad): int
     {
         try {
@@ -180,7 +200,7 @@ class producto extends conexion
             $stmt = $pdo->prepare($sql);
             $stmt->execute([$id_prod]);
             $stock = $stmt->fetchColumn();
-            if ($stock === false || $cantidad <= 0 || (int)$stock < $cantidad) {
+            if ($stock === false || $cantidad <= 0 || (float)$stock < $cantidad) {
                 return 0;
             }
             return 1;
@@ -345,6 +365,7 @@ class producto extends conexion
     public function actualizarInsumo(
         int $id_prod,
         string $nombre,
+        string $descripcion,
         int $id_categoria,
         int $id_unidad,
         int $id_prov,
@@ -354,10 +375,10 @@ class producto extends conexion
         try {
             $pdo = $this->conectarBD();
             $sql = 'UPDATE Producto
-                    SET nombre = ?, id_categoria = ?, id_unidad = ?, id_prov = ?, costo_unitario = ?, stock_minimo = ?
+                    SET nombre = ?, descripcion = ?, id_categoria = ?, id_unidad = ?, id_prov = ?, costo_unitario = ?, stock_minimo = ?
                     WHERE id_prod = ?';
             $stmt = $pdo->prepare($sql);
-            return $stmt->execute([$nombre, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo, $id_prod]);
+            return $stmt->execute([$nombre, $descripcion, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo, $id_prod]);
         } finally {
             $this->desconectarBD();
         }

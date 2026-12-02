@@ -48,11 +48,32 @@ class getUsuario
         );
         return count($rolesValidos) > 0;
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getUsuario();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexGestionarUsuario.php'
+            );
+        };
+        $extraerRoles = static function (array $rolesRaw): array {
+            $roles = [];
+            foreach ($rolesRaw as $r) {
+                $id = (int)$r;
+                if ($id > 0) {
+                    $roles[] = $id;
+                }
+            }
+            return array_values(array_unique($roles));
+        };
+
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -60,7 +81,7 @@ class getUsuario
 
         if (isset($_POST['btnBuscar'])) {
             $textoBusqueda = trim((string)($_POST['txtBuscador'] ?? ''));
-            if (!$this->validarCampoBusqueda($textoBusqueda)) {
+            if (!$get->validarCampoBusqueda($textoBusqueda)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar un DNI, nombre o rol para buscar',
@@ -73,8 +94,8 @@ class getUsuario
         }
 
         if (isset($_POST['btnNuevoUsuario'])) {
-            if (!$this->validarBoton((string)$_POST['btnNuevoUsuario'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnNuevoUsuario'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $control->mostrarFormularioAgregar();
@@ -87,17 +108,17 @@ class getUsuario
         }
 
         if (isset($_POST['btnGuardarNuevo'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarNuevo'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarNuevo'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
-            $documento = htmlspecialchars(trim((string)($_POST['documento'] ?? '')), ENT_QUOTES, 'UTF-8');
-            $nombre_completo = htmlspecialchars(trim((string)($_POST['nombre_completo'] ?? '')), ENT_QUOTES, 'UTF-8');
-            $username = htmlspecialchars(trim((string)($_POST['username'] ?? '')), ENT_QUOTES, 'UTF-8');
+            $documento = trim((string)($_POST['documento'] ?? ''));
+            $nombre_completo = trim((string)($_POST['nombre_completo'] ?? ''));
+            $username = trim((string)($_POST['username'] ?? ''));
             $password = trim((string)($_POST['password'] ?? ''));
-            $roles = $this->extraerRoles((array)($_POST['roles'] ?? []));
+            $roles = $extraerRoles((array)($_POST['roles'] ?? []));
 
-            if ($this->validarCampos($documento, $nombre_completo, $username, $password) === 0) {
+            if ($get->validarCampos($documento, $nombre_completo, $username, $password) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'El DNI, nombre, usuario y contraseña son obligatorios',
@@ -106,7 +127,7 @@ class getUsuario
                 return;
             }
 
-            if (!$this->validarRolesSeleccionados($roles)) {
+            if (!$get->validarRolesSeleccionados($roles)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe asignar al menos un rol al usuario',
@@ -120,8 +141,8 @@ class getUsuario
         }
 
         if (isset($_POST['btnEditarUsuario'])) {
-            if (!$this->validarBoton((string)$_POST['btnEditarUsuario'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnEditarUsuario'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_usu = (int)($_POST['id_usu'] ?? 0);
@@ -130,17 +151,17 @@ class getUsuario
         }
 
         if (isset($_POST['btnGuardarCambios'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarCambios'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarCambios'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_usu = (int)($_POST['id_usu'] ?? 0);
-            $nombre_completo = htmlspecialchars(trim((string)($_POST['nombre_completo'] ?? '')), ENT_QUOTES, 'UTF-8');
-            $username = htmlspecialchars(trim((string)($_POST['username'] ?? '')), ENT_QUOTES, 'UTF-8');
+            $nombre_completo = trim((string)($_POST['nombre_completo'] ?? ''));
+            $username = trim((string)($_POST['username'] ?? ''));
             $password = trim((string)($_POST['password'] ?? ''));
-            $roles = $this->extraerRoles((array)($_POST['roles'] ?? []));
+            $roles = $extraerRoles((array)($_POST['roles'] ?? []));
 
-            if ($this->validarCamposEdicion($nombre_completo, $username) === 0) {
+            if ($get->validarCamposEdicion($nombre_completo, $username) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'El nombre y el usuario son obligatorios',
@@ -149,7 +170,7 @@ class getUsuario
                 return;
             }
 
-            if (!$this->validarRolesSeleccionados($roles)) {
+            if (!$get->validarRolesSeleccionados($roles)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe asignar al menos un rol al usuario',
@@ -163,8 +184,8 @@ class getUsuario
         }
 
         if (isset($_POST['btnCambiarEstado'])) {
-            if (!$this->validarBoton((string)$_POST['btnCambiarEstado'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnCambiarEstado'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_usu = (int)($_POST['id_usu'] ?? 0);
@@ -172,27 +193,7 @@ class getUsuario
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexGestionarUsuario.php'
-        );
-    }
-
-    private function extraerRoles(array $rolesCrudos): array
-    {
-        return array_values(array_unique(array_filter(
-            array_map('intval', $rolesCrudos),
-            static fn(int $idRol): bool => $idRol > 0
-        )));
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getUsuario())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

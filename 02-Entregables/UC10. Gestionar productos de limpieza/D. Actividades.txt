@@ -120,7 +120,7 @@ else (TRUE)
                 stop
               else (NO)
                 :Actualizar datos del producto en la BD (el stock físico no se modifica aquí);
-                note right: UPDATE Producto SET nombre = ?, id_categoria = ?, id_unidad = ?, precio_venta = ?, stock_minimo = ? WHERE id_prod = ?
+                note right: UPDATE Producto SET nombre = ?, descripcion = ?, id_categoria = ?, id_unidad = ?, precio_venta = ?, stock_minimo = ? WHERE id_prod = ?
                 :Mostrar panel <Éxito> "Datos del producto actualizados correctamente";
                 stop
               endif

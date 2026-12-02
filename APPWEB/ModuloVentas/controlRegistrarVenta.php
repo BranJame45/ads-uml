@@ -140,7 +140,7 @@ class controlRegistrarVenta
         }
         $modeloProducto = new producto();
         $listadoFiltrado = $textoBusqueda !== ''
-            ? $modeloProducto->obtenerProductosFiltrados($textoBusqueda)
+            ? $modeloProducto->obtenerProductosCatalogoFiltrados($textoBusqueda)
             : $modeloProducto->obtenerProductosDisponibles();
 
         $vista = new formCatalogoCarrito();

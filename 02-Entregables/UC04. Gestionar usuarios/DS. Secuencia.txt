@@ -114,6 +114,16 @@ group AGREGAR USUARIO
       b_msg --> admin : [Error] Ya existe un usuario registrado con ese DNI
     end
 
+    ctrl -> e_usuario : verificarUsernameDuplicado(username: String, idExcluir: int): int
+    activate e_usuario
+    e_usuario --> ctrl : resultadoUsername
+    deactivate e_usuario
+
+    break Si resultadoUsername != 0
+      ctrl -> b_msg : CI_MensajeSistemaShow(msg: String, descripcion: String, link: String)
+      b_msg --> admin : [Error] El nombre de usuario ya está en uso
+    end
+
     ctrl -> ctrl : encriptarPassword(password: String): String
 
     ctrl -> e_usuario : registrarUsuario(documento: String, nombre_completo: String, username: String, passwordHash: String): int
@@ -193,6 +203,16 @@ group EDITAR USUARIO
     break si validarRolesSeleccionados() == false
       ctrl -> b_msg : CI_MensajeSistemaShow(msg: String, descripcion: String, link: String)
       b_msg --> admin : [Error] Debe asignar al menos un rol al usuario
+    end
+
+    ctrl -> e_usuario : verificarUsernameDuplicado(username: String, id_usu: int): int
+    activate e_usuario
+    e_usuario --> ctrl : resultadoUsername
+    deactivate e_usuario
+
+    break Si resultadoUsername != 0
+      ctrl -> b_msg : CI_MensajeSistemaShow(msg: String, descripcion: String, link: String)
+      b_msg --> admin : [Error] El nombre de usuario ya está en uso
     end
 
     ctrl -> e_usuario : actualizarUsuario(id_usu: int, nombre_completo: String, username: String): bool

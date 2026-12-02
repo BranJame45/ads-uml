@@ -27,7 +27,7 @@ entity "unidad_medida" as m_uni
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-encargado -> idx : activar(): void
+encargado -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarListado(): void
@@ -35,7 +35,7 @@ activate ctrl
 
 ctrl -> m_prod : obtenerProductosActivos(): array
 activate m_prod
-m_prod -> db : conectarBD(): void
+m_prod -> db : conectarBD(): PDO
 activate db
 db --> m_prod : conn
 m_prod -> db : desconectarBD(): void
@@ -76,7 +76,7 @@ group BUSCAR PRODUCTO
 
   ctrl -> m_prod : obtenerProductosFiltrados(textoBusqueda: String): array
   activate m_prod
-  m_prod -> db : conectarBD(): void
+  m_prod -> db : conectarBD(): PDO
   activate db
   db --> m_prod : conn
   m_prod -> db : desconectarBD(): void
@@ -117,7 +117,7 @@ group AGREGAR PRODUCTO
 
   ctrl -> m_cat : obtenerCategoriasActivas(): array
   activate m_cat
-  m_cat -> db : conectarBD(): void
+  m_cat -> db : conectarBD(): PDO
   activate db
   db --> m_cat : conn
   m_cat -> db : desconectarBD(): void
@@ -127,7 +127,7 @@ group AGREGAR PRODUCTO
 
   ctrl -> m_uni : obtenerUnidadesActivas(): array
   activate m_uni
-  m_uni -> db : conectarBD(): void
+  m_uni -> db : conectarBD(): PDO
   activate db
   db --> m_uni : conn
   m_uni -> db : desconectarBD(): void
@@ -154,7 +154,7 @@ group AGREGAR PRODUCTO
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_prod : obtenerProductosActivos(): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -170,7 +170,7 @@ group AGREGAR PRODUCTO
     deactivate ctrl
     deactivate get_p
   else el usuario presiona btnGuardarNuevo
-    f_add -> get_p : POST(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int, btnGuardarNuevo: String)
+    f_add -> get_p : POST(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double, btnGuardarNuevo: String)
     activate get_p
 
     get_p -> get_p : validarBoton(btnGuardarNuevo: String): bool
@@ -185,7 +185,7 @@ group AGREGAR PRODUCTO
       deactivate b_msg
     end
 
-    get_p -> get_p : validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): int
+    get_p -> get_p : validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): int
 
     break si validarCampos() == 0
       get_p -> b_msg : viewMensajeSistemaShow("Error", "El nombre, categoría, unidad, precio de venta y stock mínimo son obligatorios", "indexGestionarProducto.php")
@@ -197,12 +197,12 @@ group AGREGAR PRODUCTO
       deactivate b_msg
     end
 
-    get_p -> ctrl : agregarProducto(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): void
+    get_p -> ctrl : agregarProducto(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): void
     activate ctrl
 
     ctrl -> m_prod : verificarNombreDuplicado(nombre: String): int
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -220,9 +220,9 @@ group AGREGAR PRODUCTO
       deactivate b_msg
     end
 
-    ctrl -> m_prod : registrarProducto(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): int
+    ctrl -> m_prod : registrarProducto(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): int
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -237,6 +237,23 @@ group AGREGAR PRODUCTO
     b_msg -> pant : pieShow(): void
     deactivate pant
     deactivate b_msg
+
+    ctrl -> m_prod : obtenerProductosActivos(): array
+    activate m_prod
+    m_prod -> db : conectarBD(): PDO
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : listadoProductos
+    deactivate m_prod
+
+    ctrl -> f_gest : formGestionarProductoShow(listadoProductos: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Productos"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
 
     deactivate ctrl
     deactivate get_p
@@ -267,7 +284,7 @@ group EDITAR PRODUCTO
 
   ctrl -> m_prod : obtenerDatosProducto(id_prod: int): array
   activate m_prod
-  m_prod -> db : conectarBD(): void
+  m_prod -> db : conectarBD(): PDO
   activate db
   db --> m_prod : conn
   m_prod -> db : desconectarBD(): void
@@ -287,7 +304,7 @@ group EDITAR PRODUCTO
 
   ctrl -> m_cat : obtenerCategoriasActivas(): array
   activate m_cat
-  m_cat -> db : conectarBD(): void
+  m_cat -> db : conectarBD(): PDO
   activate db
   db --> m_cat : conn
   m_cat -> db : desconectarBD(): void
@@ -297,7 +314,7 @@ group EDITAR PRODUCTO
 
   ctrl -> m_uni : obtenerUnidadesActivas(): array
   activate m_uni
-  m_uni -> db : conectarBD(): void
+  m_uni -> db : conectarBD(): PDO
   activate db
   db --> m_uni : conn
   m_uni -> db : desconectarBD(): void
@@ -324,7 +341,7 @@ group EDITAR PRODUCTO
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_prod : obtenerProductosActivos(): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -340,7 +357,7 @@ group EDITAR PRODUCTO
     deactivate ctrl
     deactivate get_p
   else el usuario presiona btnGuardarCambios
-    f_edit -> get_p : POST(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int, btnGuardarCambios: String)
+    f_edit -> get_p : POST(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double, btnGuardarCambios: String)
     activate get_p
 
     get_p -> get_p : validarBoton(btnGuardarCambios: String): bool
@@ -355,7 +372,7 @@ group EDITAR PRODUCTO
       deactivate b_msg
     end
 
-    get_p -> get_p : validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): int
+    get_p -> get_p : validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): int
 
     break si validarCampos() == 0
       get_p -> b_msg : viewMensajeSistemaShow("Error", "El nombre, categoría, unidad, precio de venta y stock mínimo son obligatorios", "indexGestionarProducto.php")
@@ -367,12 +384,12 @@ group EDITAR PRODUCTO
       deactivate b_msg
     end
 
-    get_p -> ctrl : editarProducto(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): void
+    get_p -> ctrl : editarProducto(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): void
     activate ctrl
 
     ctrl -> m_prod : verificarNombreEnOtroProducto(nombre: String, id_prod: int): int
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -390,9 +407,9 @@ group EDITAR PRODUCTO
       deactivate b_msg
     end
 
-    ctrl -> m_prod : actualizarProducto(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): bool
+    ctrl -> m_prod : actualizarProducto(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -407,6 +424,23 @@ group EDITAR PRODUCTO
     b_msg -> pant : pieShow(): void
     deactivate pant
     deactivate b_msg
+
+    ctrl -> m_prod : obtenerProductosActivos(): array
+    activate m_prod
+    m_prod -> db : conectarBD(): PDO
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : listadoProductos
+    deactivate m_prod
+
+    ctrl -> f_gest : formGestionarProductoShow(listadoProductos: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Productos"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
 
     deactivate ctrl
     deactivate get_p
@@ -453,7 +487,7 @@ group DAR DE BAJA PRODUCTO
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_prod : obtenerProductosActivos(): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -491,7 +525,7 @@ group DAR DE BAJA PRODUCTO
 
     ctrl -> m_prod : verificarExistenciaActiva(id_prod: int): int
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -511,7 +545,7 @@ group DAR DE BAJA PRODUCTO
 
     ctrl -> m_prod : desactivarProducto(id_prod: int): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -526,6 +560,23 @@ group DAR DE BAJA PRODUCTO
     b_msg -> pant : pieShow(): void
     deactivate pant
     deactivate b_msg
+
+    ctrl -> m_prod : obtenerProductosActivos(): array
+    activate m_prod
+    m_prod -> db : conectarBD(): PDO
+    activate db
+    db --> m_prod : conn
+    m_prod -> db : desconectarBD(): void
+    deactivate db
+    m_prod --> ctrl : listadoProductos
+    deactivate m_prod
+
+    ctrl -> f_gest : formGestionarProductoShow(listadoProductos: array): void
+    f_gest -> pant : cabeceraShow("Gestión de Productos"): void
+    activate pant
+    f_gest -> pant : menuShow(): void
+    f_gest -> pant : pieShow(): void
+    deactivate pant
 
     deactivate ctrl
     deactivate get_p

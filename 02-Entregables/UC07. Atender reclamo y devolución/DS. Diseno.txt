@@ -26,7 +26,7 @@ entity "producto" as m_prod
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-vendedor -> idx : activar(): void
+vendedor -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarVentanaReclamo(): void
@@ -65,7 +65,7 @@ group BUSCAR VENTA
 
   ctrl -> m_ven : obtenerVentaPorComprobante(num_comprobante: String): array
   activate m_ven
-  m_ven -> db : conectarBD(): void
+  m_ven -> db : conectarBD(): PDO
   activate db
   db --> m_ven : conn
   m_ven -> db : desconectarBD(): void
@@ -85,7 +85,7 @@ group BUSCAR VENTA
 
   ctrl -> m_det : obtenerDetalleVenta(id_venta: int): array
   activate m_det
-  m_det -> db : conectarBD(): void
+  m_det -> db : conectarBD(): PDO
   activate db
   db --> m_det : conn
   m_det -> db : desconectarBD(): void
@@ -164,7 +164,7 @@ group REGISTRAR RECLAMO Y DEVOLUCIÓN
     deactivate ctrl
     deactivate get_r
   else el usuario presiona btnConfirmarReclamo
-    f_reg -> get_r : POST(id_venta: int, id_prod: int, cantidad: int, cantidadVendida: int, precio_unitario: double, motivo: String, tipo_resolucion: String, btnConfirmarReclamo: String)
+    f_reg -> get_r : POST(id_venta: int, id_prod: int, cantidad: int, motivo: String, tipo_resolucion: String, btnConfirmarReclamo: String)
     activate get_r
 
     get_r -> get_r : validarBoton(btnConfirmarReclamo: String): bool
@@ -210,7 +210,7 @@ group REGISTRAR RECLAMO Y DEVOLUCIÓN
 
     ctrl -> m_rec : registrarReclamo(id_venta: int, id_prod: int, id_usuario: int, motivo: String, cantidad: int, tipo_resolucion: String, monto_devuelto: double): int
     activate m_rec
-    m_rec -> db : conectarBD(): void
+    m_rec -> db : conectarBD(): PDO
     activate db
     db --> m_rec : conn
     m_rec -> db : desconectarBD(): void
@@ -220,7 +220,7 @@ group REGISTRAR RECLAMO Y DEVOLUCIÓN
 
     ctrl -> m_prod : sumarStockFisico(id_prod: int, cantidad: int): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -231,7 +231,7 @@ group REGISTRAR RECLAMO Y DEVOLUCIÓN
     opt si tipo_resolucion == 'Cambio de producto'
       ctrl -> m_prod : descontarStockFisico(id_prod: int, cantidad: int): bool
       activate m_prod
-      m_prod -> db : conectarBD(): void
+      m_prod -> db : conectarBD(): PDO
       activate db
       db --> m_prod : conn
       m_prod -> db : desconectarBD(): void

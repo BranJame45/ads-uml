@@ -21,7 +21,7 @@ class formRegistrarReclamo extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Ventas &mdash; Reclamo</span>
-                <h1>Formulario de Reclamo y Devolución</h1>
+                <h1>Registrar Reclamo</h1>
                 <p>Comprobante: <strong><?= htmlspecialchars((string)($this->datosVenta['num_comprobante'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong> &mdash; Cliente: <strong><?= htmlspecialchars((string)($this->datosVenta['cliente'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong></p>
             </div>
 

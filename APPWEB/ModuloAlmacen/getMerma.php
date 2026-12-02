@@ -24,15 +24,26 @@ class getMerma
     {
         return $cantidad > 0 && trim($motivo) !== '';
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getMerma();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexRegistrarMerma.php'
+            );
+        };
+
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -47,7 +58,7 @@ class getMerma
             $tipo = trim((string)($_POST['cboTipoItem'] ?? ''));
             $textoBusqueda = trim((string)($_POST['txtBuscarItem'] ?? ''));
 
-            if (!$this->validarTipoYBusqueda($tipo, $textoBusqueda)) {
+            if (!$get->validarTipoYBusqueda($tipo, $textoBusqueda)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe seleccionar el tipo de ítem e ingresar un nombre o código',
@@ -61,13 +72,13 @@ class getMerma
         }
 
         if (isset($_POST['btnConfirmarMerma'])) {
-            if (!$this->validarBoton((string)$_POST['btnConfirmarMerma'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnConfirmarMerma'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
 
             $id_prod = (int)($_POST['id_prod'] ?? ($_SESSION['merma_item']['id_prod'] ?? 0));
-            if (!$this->validarItemEnSesion($id_prod)) {
+            if (!$get->validarItemEnSesion($id_prod)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe buscar y seleccionar un ítem antes de confirmar',
@@ -78,7 +89,7 @@ class getMerma
 
             $cantidad = (float)($_POST['cantidad'] ?? 0.0);
             $motivo = trim((string)($_POST['motivo'] ?? ''));
-            if (!$this->validarCantidadYMotivo($cantidad, $motivo)) {
+            if (!$get->validarCantidadYMotivo($cantidad, $motivo)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar una cantidad mayor a cero y seleccionar un motivo',
@@ -92,19 +103,7 @@ class getMerma
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexRegistrarMerma.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getMerma())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

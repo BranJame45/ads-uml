@@ -47,6 +47,10 @@ class pantalla
             || in_array('encargado de almacen', $roles, true)
             || in_array('almacen', $roles, true)
             || $esAdmin;
+        $scriptActual = basename($_SERVER['SCRIPT_FILENAME'] ?? '');
+        $esActivo = static function (array $scripts) use ($scriptActual): string {
+            return in_array($scriptActual, $scripts, true) ? ' active' : '';
+        };
         ?>
     <aside class="sidebar">
         <div class="sidebar-user">
@@ -58,30 +62,30 @@ class pantalla
         </div>
         <nav class="sidebar-nav">
             <div class="nav-section">General</div>
-            <a href="../ModuloSeguridad/indexAutenticarUsuario.php" class="nav-link active">Panel Principal</a>
-            <a href="../ModuloSeguridad/indexActualizarClave.php" class="nav-link">Actualizar Clave</a>
+            <a href="../ModuloSeguridad/indexAutenticarUsuario.php" class="nav-link<?= $esActivo(['indexAutenticarUsuario.php', 'getAutenticar.php']) ?>">Panel Principal</a>
+            <a href="../ModuloSeguridad/indexActualizarClave.php" class="nav-link<?= $esActivo(['indexActualizarClave.php', 'getActualizarClave.php']) ?>">Actualizar Clave</a>
 
             <?php if ($esAdmin): ?>
             <div class="nav-section">Módulo Seguridad</div>
-            <a href="../ModuloSeguridad/indexGestionarUsuario.php" class="nav-link">Gestionar Usuarios</a>
+            <a href="../ModuloSeguridad/indexGestionarUsuario.php" class="nav-link<?= $esActivo(['indexGestionarUsuario.php', 'getUsuario.php']) ?>">Gestionar Usuarios</a>
             <?php endif; ?>
 
             <?php if ($esVendedor): ?>
             <div class="nav-section">Módulo Ventas</div>
-            <a href="../ModuloVentas/indexGestionarCliente.php" class="nav-link">Gestionar Clientes</a>
-            <a href="../ModuloVentas/indexRegistrarVenta.php" class="nav-link">Registrar Venta</a>
-            <a href="../ModuloVentas/indexAtenderReclamo.php" class="nav-link">Atender Reclamo</a>    
+            <a href="../ModuloVentas/indexGestionarCliente.php" class="nav-link<?= $esActivo(['indexGestionarCliente.php', 'getCliente.php']) ?>">Gestionar Clientes</a>
+            <a href="../ModuloVentas/indexRegistrarVenta.php" class="nav-link<?= $esActivo(['indexRegistrarVenta.php', 'getVenta.php']) ?>">Registrar Venta</a>
+            <a href="../ModuloVentas/indexAtenderReclamo.php" class="nav-link<?= $esActivo(['indexAtenderReclamo.php', 'getReclamo.php']) ?>">Atender Reclamo</a>
             <?php endif; ?>
 
             <?php if ($esAlmacen): ?>
             <div class="nav-section">Módulo Almacén</div>
-            <a href="../ModuloAlmacen/indexGestionarProveedor.php" class="nav-link">Gestionar Proveedores</a>
-            <a href="../ModuloAlmacen/indexGestionarInsumo.php" class="nav-link">Gestionar Insumos</a>
-            <a href="../ModuloAlmacen/indexGestionarProducto.php" class="nav-link">Gestionar Productos</a>
-            <a href="../ModuloAlmacen/indexRegistrarIngreso.php" class="nav-link">Ingreso de Mercancía</a>
-            <a href="../ModuloAlmacen/indexRegistrarProduccion.php" class="nav-link">Registrar Producción</a>
-            <a href="../ModuloAlmacen/indexRegistrarMerma.php" class="nav-link">Registrar Merma</a>
-            <a href="../ModuloAlmacen/indexGestionarMovimientos.php" class="nav-link">Movimientos de Inventario</a>
+            <a href="../ModuloAlmacen/indexGestionarProveedor.php" class="nav-link<?= $esActivo(['indexGestionarProveedor.php', 'getProveedor.php']) ?>">Gestionar Proveedores</a>
+            <a href="../ModuloAlmacen/indexGestionarInsumo.php" class="nav-link<?= $esActivo(['indexGestionarInsumo.php', 'getInsumo.php']) ?>">Gestionar Insumos</a>
+            <a href="../ModuloAlmacen/indexGestionarProducto.php" class="nav-link<?= $esActivo(['indexGestionarProducto.php', 'getProducto.php']) ?>">Gestionar Productos</a>
+            <a href="../ModuloAlmacen/indexRegistrarIngreso.php" class="nav-link<?= $esActivo(['indexRegistrarIngreso.php', 'getIngreso.php']) ?>">Ingreso de Mercancía</a>
+            <a href="../ModuloAlmacen/indexRegistrarProduccion.php" class="nav-link<?= $esActivo(['indexRegistrarProduccion.php', 'getProduccion.php']) ?>">Registrar Producción</a>
+            <a href="../ModuloAlmacen/indexRegistrarMerma.php" class="nav-link<?= $esActivo(['indexRegistrarMerma.php', 'getMerma.php']) ?>">Registrar Merma</a>
+            <a href="../ModuloAlmacen/indexGestionarMovimientos.php" class="nav-link<?= $esActivo(['indexGestionarMovimientos.php', 'getMovimiento.php']) ?>">Movimientos de Inventario</a>
             <?php endif; ?>
         </nav>
         <div class="sidebar-footer">

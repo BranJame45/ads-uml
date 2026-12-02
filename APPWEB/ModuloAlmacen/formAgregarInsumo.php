@@ -25,7 +25,7 @@ class formAgregarInsumo extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Almacén</span>
-                <h1>Registrar Nuevo Insumo Químico</h1>
+                <h1>Nuevo Insumo</h1>
                 <p>El stock físico inicial del insumo se registra en 0 unidades.</p>
             </div>
             <form action="getInsumo.php" method="POST" class="form-stack" autocomplete="off">

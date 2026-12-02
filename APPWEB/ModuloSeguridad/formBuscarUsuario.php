@@ -16,7 +16,7 @@ class formBuscarUsuario extends pantalla
         <section class="card login-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Seguridad</span>
-                <h1>Recuperar Contraseña</h1>
+                <h1>Recuperar Clave</h1>
                 <p>Paso 1 de 3: Ingrese su nombre de usuario para validar su cuenta.</p>
             </div>
             <form action="getRecuperarClave.php" method="POST" class="form-stack" autocomplete="off">

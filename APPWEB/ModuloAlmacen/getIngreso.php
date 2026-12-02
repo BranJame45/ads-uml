@@ -19,15 +19,26 @@ class getIngreso
     {
         return $id_prov > 0 && trim($num_comprobante_prov) !== '' && !empty($detalle);
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getIngreso();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexRegistrarIngreso.php'
+            );
+        };
+
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -39,8 +50,8 @@ class getIngreso
         }
 
         if (isset($_POST['btnVerDetalle'])) {
-            if (!$this->validarBoton((string)$_POST['btnVerDetalle'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnVerDetalle'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_ingreso = (int)($_POST['id_ingreso'] ?? 0);
@@ -49,8 +60,8 @@ class getIngreso
         }
 
         if (isset($_POST['btnNuevoIngreso'])) {
-            if (!$this->validarBoton((string)$_POST['btnNuevoIngreso'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnNuevoIngreso'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $control->mostrarFormularioIngreso();
@@ -64,15 +75,15 @@ class getIngreso
         }
 
         if (isset($_POST['btnAgregarItem'])) {
-            if (!$this->validarBoton((string)$_POST['btnAgregarItem'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnAgregarItem'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
             $cantidad = (float)($_POST['cantidad'] ?? 0.0);
             $costo_unitario = (float)($_POST['costo_unitario'] ?? 0.0);
 
-            if ($id_prod <= 0 || !$this->validarCantidadYCosto($cantidad, $costo_unitario)) {
+            if ($id_prod <= 0 || !$get->validarCantidadYCosto($cantidad, $costo_unitario)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'La cantidad y el costo unitario deben ser mayores a cero',
@@ -85,8 +96,8 @@ class getIngreso
         }
 
         if (isset($_POST['btnEliminarItem'])) {
-            if (!$this->validarBoton((string)$_POST['btnEliminarItem'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnEliminarItem'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
@@ -95,15 +106,15 @@ class getIngreso
         }
 
         if (isset($_POST['btnConfirmarIngreso'])) {
-            if (!$this->validarBoton((string)$_POST['btnConfirmarIngreso'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnConfirmarIngreso'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prov = (int)($_POST['id_prov'] ?? ($_SESSION['ingreso_prov']['id_prov'] ?? 0));
             $num_comprobante_prov = trim((string)($_POST['num_comprobante_prov'] ?? ''));
             $detalle = $_SESSION['ingreso_detalle'] ?? [];
 
-            if (!$this->validarDatosIngreso($id_prov, $num_comprobante_prov, $detalle)) {
+            if (!$get->validarDatosIngreso($id_prov, $num_comprobante_prov, $detalle)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe seleccionar un proveedor, ingresar comprobante y agregar al menos un ítem',
@@ -117,19 +128,7 @@ class getIngreso
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexRegistrarIngreso.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getIngreso())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

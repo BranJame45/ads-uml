@@ -20,9 +20,9 @@ package "shared" {
   }
 
   class "ViewMensajeSistema" as b_msg {
-    - lblTitulo : JLabel
-    - lblDescripcion : JLabel
-    - btnAceptar : JButton
+    - lblTitulo : label
+    - lblDescripcion : label
+    - btnAceptar : button
     --
     + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
   }
@@ -44,7 +44,6 @@ package "shared" {
 ' ============================================================
 package "Módulo de Inventario" {
   class "indexGestionarProducto" as idx {
-    + activar(): void
   }
 
   class "formGestionarProducto" as f_gest {
@@ -86,19 +85,18 @@ package "Módulo de Inventario" {
   }
 
   class "getProducto" as get_p {
-    + procesarPOST(): void
     + validarBoton(btn: String): bool
     + validarCampoBusqueda(textoBusqueda: String): bool
-    + validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): int
+    + validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): int
   }
 
   class "controlGestionarProducto" as ctrl {
     + mostrarListado(): void
     + buscarProductos(textoBusqueda: String): void
     + mostrarFormularioAgregar(): void
-    + agregarProducto(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): void
+    + agregarProducto(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): void
     + mostrarFormularioEditar(id_prod: int): void
-    + editarProducto(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): void
+    + editarProducto(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): void
     + confirmarBaja(id_prod: int): void
     + darBajaProducto(id_prod: int): void
     + cancelarOperacion(): void
@@ -114,7 +112,7 @@ package "Módulo de Inventario" {
 ' ============================================================
 package "Modelos" {
   class "conexion" as db {
-    + conectarBD(): void
+    + conectarBD(): PDO
     + desconectarBD(): void
     + beginTransaction(): void
     + commit(): void
@@ -128,18 +126,18 @@ package "Modelos" {
     - id_categoria : int (FK)
     - id_unidad : int (FK)
     - precio_venta : double
-    - stock_minimo : int
-    - stock_fisico : int
+    - stock_minimo : double
+    - stock_fisico : double
     - tipo : String
     - estado : String
     --
     + obtenerProductosActivos(): array
     + obtenerProductosFiltrados(textoBusqueda: String): array
     + verificarNombreDuplicado(nombre: String): int
-    + registrarProducto(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): int
+    + registrarProducto(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): int
     + obtenerDatosProducto(id_prod: int): array
     + verificarNombreEnOtroProducto(nombre: String, id_prod: int): int
-    + actualizarProducto(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): bool
+    + actualizarProducto(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): bool
     + verificarExistenciaActiva(id_prod: int): int
     + desactivarProducto(id_prod: int): bool
   }

@@ -16,7 +16,7 @@ class formNuevaClave extends pantalla
         <section class="card login-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Seguridad</span>
-                <h1>Establecer Nueva Contraseña</h1>
+                <h1>Nueva Clave</h1>
                 <p>Paso 3 de 3: Ingrese su nueva contraseña (mínimo 8 caracteres).</p>
             </div>
             <form action="getRecuperarClave.php" method="POST" class="form-stack" autocomplete="off">

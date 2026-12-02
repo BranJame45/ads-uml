@@ -54,7 +54,7 @@ class "CC_ActualizarClaveController" as ctrl <<Controlador>> {
 ' ============================================================
 class "CE_usuario" as e_usuario <<Entidad>> {
   - id_usu : INT
-  - password : VARCHAR(8)
+  - password : VARCHAR(255)
   --
   + obtenerPasswordActual()
   + actualizarPassword()

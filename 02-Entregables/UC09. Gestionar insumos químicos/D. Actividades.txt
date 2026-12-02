@@ -118,7 +118,7 @@ else (TRUE)
                 stop
               else (NO)
                 :Actualizar datos del insumo en la BD;
-                note right: UPDATE Producto SET nombre = ?, id_categoria = ?, id_unidad = ?, id_prov = ?, costo_unitario = ?, stock_minimo = ? WHERE id_prod = ?
+                note right: UPDATE Producto SET nombre = ?, descripcion = ?, id_categoria = ?, id_unidad = ?, id_prov = ?, costo_unitario = ?, stock_minimo = ? WHERE id_prod = ?
                 :Mostrar panel <Éxito> "Datos del insumo actualizados correctamente";
                 stop
               endif

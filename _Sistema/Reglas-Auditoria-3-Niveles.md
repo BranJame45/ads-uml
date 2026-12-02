@@ -28,8 +28,9 @@ Este documento define el protocolo oficial e innegociable de **auditoría en 3 n
    - Cada ventana, formulario o modal nombrado en el `DA` (`<Gestión de ...>`, `<Formulario de ...>`, `<Registro de ...>`, `<Detalle y Kardex>`, etc.) debe reflejar su título fielmente en `$this->cabeceraShow('...')` y en el encabezado principal de su clase `form*.php`.
    - Toda pregunta de `<Confirmación>` del `DA` (ej. `"¿Está seguro de dar de baja este producto?"`) debe pasarse **idéntica** a `mensajeConfirmacionShow(...)`.
 3. **Respeto estricto de la regla de `isset()` (`R4` del Manual de Actividades):**
-   - **Con `isset()` en el `DA`:** Si una rama del `DA` abre con `if (isset(btnX)) then (False) -> "Acceso no permitido"`, el archivo `get*.php` **debe** validar `isset($_POST['btnX'])` y `$this->validarBoton(...)`, mostrando `'Acceso no permitido'` cuando falle.
-   - **Sin `isset()` en el `DA` (excepción única de búsqueda/filtro en la misma vista):** Si un `case` de búsqueda o filtro en el `DA` (`btnBuscar`, `btnBuscarCliente`, `btnBuscarItem`, `btnBuscarProveedor`, `btnBuscarProducto`, `btnFiltrar`) **no** tiene el rombo `isset(btn...)`, no se debe inventar `validarBoton` para ese botón en los diagramas ni romper su flujo directo.
+   - **Con `isset()` en el `DA`:** Si una rama interna del `DA` abre con `if (isset(btnX)) then (False) -> "Acceso no permitido"`, el archivo `get*.php` **debe** validar `isset($_POST['btnX'])` y `$this->validarBoton(...)`, mostrando `'Acceso no permitido'` cuando falle.
+   - **Sin `isset()` en el `DA` (excepción de búsqueda/filtro en la misma vista):** Si un `case` de búsqueda o filtro en el `DA` (`btnBuscar`, `btnBuscarCliente`, `btnBuscarItem`, `btnBuscarProveedor`, `btnBuscarProducto`, `btnFiltrar`) **no** tiene el rombo `isset(btn...)`, no se debe inventar `validarBoton` para ese botón en los diagramas ni romper su flujo directo.
+   - **Convención aprobada de arranque por menú (`GET`) y scripts `index*`:** La apertura inicial de cada módulo desde el menú lateral (`pantalla.php`) o enlace público (`formLogin.php`) se realiza mediante `<a href="index<CU>.php">` (`GET`). Cada `index<CU>.php` es un **script puro de entrada** (no es una clase POO ni declara método `activar()`): en `DS. Diseno.txt` recibe la acción **`Activar`** (sin paréntesis ni `: void`), y en `DO. Diseno.txt` figura sin operaciones.
 4. **Orden de validaciones en cascada y reglas de negocio:**
    - El código debe evaluar las validaciones en el **mismo orden** del `DA` (barato → caro):
      `isset(btn)` → campos vacíos / formato → sesión activa (`producto`/`venta`/`receta`/`ítem` seleccionado) → existencia activa en BD → unicidad (`DNI`/`RUC`/nombre duplicado) → reglas de stock o ventas asociadas → DML.
@@ -60,9 +61,10 @@ Este documento define el protocolo oficial e innegociable de **auditoría en 3 n
    - **Vistas regulares (`form*`):** heredan de `pantalla` e invocan `cabeceraShow(...)`, `menuShow()` (en vistas internas con menú lateral; vistas públicas de login/recuperación usan diseño centrado sin menú lateral) y `pieShow()`.
    - **Vistas de diálogo (`ViewMensajeSistema`, `mensajeConfirmacion`):** heredan de `pantalla` e invocan **únicamente `cabeceraShow(...)` y `pieShow()`** (nunca `menuShow()`).
    - **Modelos (`Modelos/*.php`):** heredan de `conexion` y en cada operación ejecutan `conectarBD()` al iniciar y `desconectarBD()` en el bloque `finally`, tal como se modela en `DS. Diseno.txt`.
-5. **MVC estricto en peticiones `POST` y en `Cancelar`:**
+5. **MVC estricto en peticiones `POST`, en `Cancelar` y en recarga post-éxito:**
    - Toda acción de formulario en `form*.php` apunta su `action` a `get*.php` (`method="POST"`).
    - Nunca hay redirección directa Vista → Vista para cancelar o cerrar: `btnCancelar` / `btnCerrar` / `btnFinalizar` viaja por `POST` a `get*.php`, el cual invoca `$control->cancelarOperacion()`, y el controlador renderiza la vista de retorno.
+   - **Convención aprobada de recarga post-éxito en CRUDs/operaciones (`UC04`–`UC14`):** Tras `viewMensajeSistemaShow("Éxito", ..., "index<CU>.php")`, los `DS. Diseno.txt` de gestión/operación representan la recarga visual de la grilla/vista principal (`obtener*()` + `form*Show()`) que ocurre al confirmar el mensaje de éxito.
 
 ---
 
@@ -82,8 +84,8 @@ Este documento define el protocolo oficial e innegociable de **auditoría en 3 n
 - **Regla de transformación arquitectónica:**
   | Elemento en Análisis (`DS. Secuencia.txt`) | Desdoblamiento en Diseño (`DS. Diseno.txt`) |
   | :--- | :--- |
-  | `Actor` interactuando en cada rama | **Actor aislado:** 1 única llamada inicial `actor -> idx : activar(): void` (cero flechas de retorno al Actor) |
-  | `CC_<CU>Controller` único | `index<CU>` (arranque) + `get<Entidad>` (validación HTTP/`isset`/campos) + `control<CU>` (negocio y modelos) |
+  | `Actor` interactuando en cada rama | **Actor aislado:** 1 única acción inicial `actor -> idx : Activar` (sin `()` ni `: void`, cero flechas de retorno al Actor) |
+  | `CC_<CU>Controller` único | `index<CU>` (script puro de arranque, sin clase ni `activar()`) + `get<Entidad>` (receptor directo HTTP `POST` con métodos `validar*`, sin `procesarPOST()`) + `control<CU>` (negocio y modelos) |
   | `CI_Ventana*` / `CI_Formulario*` | Vistas concretas separadas (`formGestionar*`, `formAgregar*`, `formEditar*`, etc.) `--|> pantalla` |
   | `CI_MensajeSistema` / `CI_MensajeConfirmacion` | `ViewMensajeSistema` / `mensajeConfirmacion` (`shared`) `--|> pantalla` |
   | `CE_<entidad>` | `<entidad>` (sin prefijo `CE_`, paquete `Modelos`) `--|> conexion` con `conectarBD()` y `desconectarBD()` |
@@ -101,7 +103,7 @@ Este documento define el protocolo oficial e innegociable de **auditoría en 3 n
 - **Estructura de 3 paquetes:** `package "shared"`, `package "Módulo <Seguridad | Ventas | Almacén>"` y `package "Modelos"`.
 - **Sincronización estricta de firmas y tipos:**
   - Todas las clases usadas en `DS. Diseno.txt` deben estar en `DO. Diseno.txt` con sus herencias `--|> pant` (vistas) y `--|> db` (modelos).
-  - Todos los métodos llamados en `DS. Diseno.txt` deben declararse con sus **parámetros tipados y tipo de retorno** en `DO. Diseno.txt` (incluyendo `+ procesarPOST(): void` en `get*` y `conectarBD`/`desconectarBD`/`beginTransaction`/`commit`/`rollBack` en `conexion`).
+  - Todos los métodos llamados en `DS. Diseno.txt` deben declararse con sus **parámetros tipados y tipo de retorno** en `DO. Diseno.txt` (`get*` solo declara sus métodos `validar*` — **sin `procesarPOST()`**; `index*` no declara `+ activar(): void`; y `conexion` declara `conectarBD(): PDO`, `desconectarBD(): void`, `beginTransaction(): void`, `commit(): void` y `rollBack(): void`).
   - Los controles de las vistas `form*` usan tipos UI reales (`input[text]`, `input[password]`, `input[number]`, `textarea`, `select`, `checkbox[]`, `button`, `table`, `label`, `nav`), y las llaves primarias/foráneas de los modelos indican `(PK)` / `(FK)`.
 
 ### 3.6 Criterios Transversales Consolidados (Estética, Sintaxis, BD y Rational Rose)

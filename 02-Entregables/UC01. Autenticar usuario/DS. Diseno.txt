@@ -24,7 +24,7 @@ entity "usuario_rol" as m_urol
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> FORMLOGIN) ===================
-usuario -> idx : activar()
+usuario -> idx : Activar
 activate idx
 
 idx -> f_login : formLoginShow(): void
@@ -70,7 +70,7 @@ group AUTENTICAR USUARIO
 
   ctrl -> m_usu : obtenerUsuarioPorUsername(username: String): array
   activate m_usu
-  m_usu -> db : conectarBD(): void
+  m_usu -> db : conectarBD(): PDO
   activate db
   db --> m_usu : conn
   m_usu -> db : desconectarBD(): void
@@ -114,7 +114,7 @@ group AUTENTICAR USUARIO
 
   ctrl -> m_urol : obtenerRolesUsuario(id_usu: int): array
   activate m_urol
-  m_urol -> db : conectarBD(): void
+  m_urol -> db : conectarBD(): PDO
   activate db
   db --> m_urol : conn
   m_urol -> db : desconectarBD(): void

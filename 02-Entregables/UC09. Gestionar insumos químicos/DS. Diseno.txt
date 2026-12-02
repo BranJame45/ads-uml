@@ -28,7 +28,7 @@ entity "proveedor" as m_prov
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-encargado -> idx : activar(): void
+encargado -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarListado(): void
@@ -36,7 +36,7 @@ activate ctrl
 
 ctrl -> m_prod : obtenerInsumosActivos(): array
 activate m_prod
-m_prod -> db : conectarBD(): void
+m_prod -> db : conectarBD(): PDO
 activate db
 db --> m_prod : conn
 m_prod -> db : desconectarBD(): void
@@ -77,7 +77,7 @@ group BUSCAR INSUMO
 
   ctrl -> m_prod : obtenerInsumosFiltrados(textoBusqueda: String): array
   activate m_prod
-  m_prod -> db : conectarBD(): void
+  m_prod -> db : conectarBD(): PDO
   activate db
   db --> m_prod : conn
   m_prod -> db : desconectarBD(): void
@@ -118,7 +118,7 @@ group AGREGAR INSUMO
 
   ctrl -> m_cat : obtenerCategoriasActivas(): array
   activate m_cat
-  m_cat -> db : conectarBD(): void
+  m_cat -> db : conectarBD(): PDO
   activate db
   db --> m_cat : conn
   m_cat -> db : desconectarBD(): void
@@ -128,7 +128,7 @@ group AGREGAR INSUMO
 
   ctrl -> m_uni : obtenerUnidadesActivas(): array
   activate m_uni
-  m_uni -> db : conectarBD(): void
+  m_uni -> db : conectarBD(): PDO
   activate db
   db --> m_uni : conn
   m_uni -> db : desconectarBD(): void
@@ -138,7 +138,7 @@ group AGREGAR INSUMO
 
   ctrl -> m_prov : obtenerProveedoresActivos(): array
   activate m_prov
-  m_prov -> db : conectarBD(): void
+  m_prov -> db : conectarBD(): PDO
   activate db
   db --> m_prov : conn
   m_prov -> db : desconectarBD(): void
@@ -167,7 +167,7 @@ group AGREGAR INSUMO
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_prod : obtenerInsumosActivos(): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -185,7 +185,7 @@ group AGREGAR INSUMO
     deactivate ctrl
     deactivate get_i
   else el usuario presiona btnGuardarNuevo
-    f_add -> get_i : POST(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int, btnGuardarNuevo: String)
+    f_add -> get_i : POST(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double, btnGuardarNuevo: String)
     activate get_i
 
     get_i -> get_i : validarBoton(btnGuardarNuevo: String): bool
@@ -200,7 +200,7 @@ group AGREGAR INSUMO
       deactivate b_msg
     end
 
-    get_i -> get_i : validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): int
+    get_i -> get_i : validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): int
 
     break si validarCampos() == 0
       get_i -> b_msg : viewMensajeSistemaShow("Error", "El nombre, categoría, unidad, proveedor, stock mínimo y precio de costo son obligatorios", "indexGestionarInsumo.php")
@@ -212,12 +212,12 @@ group AGREGAR INSUMO
       deactivate b_msg
     end
 
-    get_i -> ctrl : agregarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): void
+    get_i -> ctrl : agregarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): void
     activate ctrl
 
     ctrl -> m_prod : verificarNombreInsumoDuplicado(nombre: String): int
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -235,9 +235,9 @@ group AGREGAR INSUMO
       deactivate b_msg
     end
 
-    ctrl -> m_prod : registrarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): int
+    ctrl -> m_prod : registrarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): int
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -255,7 +255,7 @@ group AGREGAR INSUMO
 
     ctrl -> m_prod : obtenerInsumosActivos(): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -299,7 +299,7 @@ group EDITAR INSUMO
 
   ctrl -> m_prod : obtenerDatosInsumo(id_prod: int): array
   activate m_prod
-  m_prod -> db : conectarBD(): void
+  m_prod -> db : conectarBD(): PDO
   activate db
   db --> m_prod : conn
   m_prod -> db : desconectarBD(): void
@@ -319,7 +319,7 @@ group EDITAR INSUMO
 
   ctrl -> m_cat : obtenerCategoriasActivas(): array
   activate m_cat
-  m_cat -> db : conectarBD(): void
+  m_cat -> db : conectarBD(): PDO
   activate db
   db --> m_cat : conn
   m_cat -> db : desconectarBD(): void
@@ -329,7 +329,7 @@ group EDITAR INSUMO
 
   ctrl -> m_uni : obtenerUnidadesActivas(): array
   activate m_uni
-  m_uni -> db : conectarBD(): void
+  m_uni -> db : conectarBD(): PDO
   activate db
   db --> m_uni : conn
   m_uni -> db : desconectarBD(): void
@@ -339,7 +339,7 @@ group EDITAR INSUMO
 
   ctrl -> m_prov : obtenerProveedoresActivos(): array
   activate m_prov
-  m_prov -> db : conectarBD(): void
+  m_prov -> db : conectarBD(): PDO
   activate db
   db --> m_prov : conn
   m_prov -> db : desconectarBD(): void
@@ -368,7 +368,7 @@ group EDITAR INSUMO
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_prod : obtenerInsumosActivos(): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -386,7 +386,7 @@ group EDITAR INSUMO
     deactivate ctrl
     deactivate get_i
   else el usuario presiona btnGuardarCambios
-    f_edit -> get_i : POST(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int, btnGuardarCambios: String)
+    f_edit -> get_i : POST(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double, btnGuardarCambios: String)
     activate get_i
 
     get_i -> get_i : validarBoton(btnGuardarCambios: String): bool
@@ -401,7 +401,7 @@ group EDITAR INSUMO
       deactivate b_msg
     end
 
-    get_i -> get_i : validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): int
+    get_i -> get_i : validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): int
 
     break si validarCampos() == 0
       get_i -> b_msg : viewMensajeSistemaShow("Error", "El nombre, categoría, unidad, proveedor, stock mínimo y precio de costo son obligatorios", "indexGestionarInsumo.php")
@@ -413,12 +413,12 @@ group EDITAR INSUMO
       deactivate b_msg
     end
 
-    get_i -> ctrl : editarInsumo(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): void
+    get_i -> ctrl : editarInsumo(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): void
     activate ctrl
 
     ctrl -> m_prod : verificarNombreEnOtroInsumo(nombre: String, id_prod: int): int
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -436,9 +436,9 @@ group EDITAR INSUMO
       deactivate b_msg
     end
 
-    ctrl -> m_prod : actualizarInsumo(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): bool
+    ctrl -> m_prod : actualizarInsumo(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -456,7 +456,7 @@ group EDITAR INSUMO
 
     ctrl -> m_prod : obtenerInsumosActivos(): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -518,7 +518,7 @@ group DAR DE BAJA INSUMO
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_prod : obtenerInsumosActivos(): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -558,7 +558,7 @@ group DAR DE BAJA INSUMO
 
     ctrl -> m_prod : verificarExistenciaInsumoActiva(id_prod: int): int
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -578,7 +578,7 @@ group DAR DE BAJA INSUMO
 
     ctrl -> m_prod : desactivarInsumo(id_prod: int): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -596,7 +596,7 @@ group DAR DE BAJA INSUMO
 
     ctrl -> m_prod : obtenerInsumosActivos(): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void

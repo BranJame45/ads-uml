@@ -22,7 +22,7 @@ class formCobroReserva extends pantalla
         <section class="card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Ventas</span>
-                <h1>Cobro de Reserva Pendiente</h1>
+                <h1>Cobro de Reserva</h1>
                 <p>Ticket: <strong><?= htmlspecialchars((string)($this->datosReserva['num_comprobante'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong> &mdash; Saldo Pendiente: <strong>S/ <?= number_format($saldoPendiente, 2) ?></strong></p>
             </div>
 

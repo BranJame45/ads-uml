@@ -33,11 +33,22 @@ class getProducto
         }
         return 1;
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getProducto();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexGestionarProducto.php'
+            );
+        };
+
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -45,7 +56,7 @@ class getProducto
 
         if (isset($_POST['btnBuscar'])) {
             $textoBusqueda = trim((string)($_POST['txtBuscador'] ?? ''));
-            if (!$this->validarCampoBusqueda($textoBusqueda)) {
+            if (!$get->validarCampoBusqueda($textoBusqueda)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar un nombre o categoría para buscar',
@@ -58,8 +69,8 @@ class getProducto
         }
 
         if (isset($_POST['btnNuevoProducto'])) {
-            if (!$this->validarBoton((string)$_POST['btnNuevoProducto'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnNuevoProducto'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $control->mostrarFormularioAgregar();
@@ -72,8 +83,8 @@ class getProducto
         }
 
         if (isset($_POST['btnGuardarNuevo'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarNuevo'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarNuevo'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $nombre = trim((string)($_POST['nombre'] ?? ''));
@@ -85,7 +96,7 @@ class getProducto
             $precio_venta = $precioCrudo !== '' ? (float)$precioCrudo : 0.0;
             $stock_minimo = $stockCrudo !== '' ? (float)$stockCrudo : -1.0;
 
-            if ($this->validarCampos($nombre, $id_categoria, $id_unidad, $precio_venta, $stock_minimo) === 0) {
+            if ($get->validarCampos($nombre, $id_categoria, $id_unidad, $precio_venta, $stock_minimo) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'El nombre, categoría, unidad, precio de venta y stock mínimo son obligatorios',
@@ -99,8 +110,8 @@ class getProducto
         }
 
         if (isset($_POST['btnEditarProducto'])) {
-            if (!$this->validarBoton((string)$_POST['btnEditarProducto'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnEditarProducto'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
@@ -109,12 +120,13 @@ class getProducto
         }
 
         if (isset($_POST['btnGuardarCambios'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarCambios'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarCambios'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
             $nombre = trim((string)($_POST['nombre'] ?? ''));
+            $descripcion = trim((string)($_POST['descripcion'] ?? ''));
             $id_categoria = (int)($_POST['id_categoria'] ?? 0);
             $id_unidad = (int)($_POST['id_unidad'] ?? 0);
             $precioCrudo = trim((string)($_POST['precio_venta'] ?? ''));
@@ -122,7 +134,7 @@ class getProducto
             $precio_venta = $precioCrudo !== '' ? (float)$precioCrudo : 0.0;
             $stock_minimo = $stockCrudo !== '' ? (float)$stockCrudo : -1.0;
 
-            if ($this->validarCampos($nombre, $id_categoria, $id_unidad, $precio_venta, $stock_minimo) === 0) {
+            if ($get->validarCampos($nombre, $id_categoria, $id_unidad, $precio_venta, $stock_minimo) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'El nombre, categoría, unidad, precio de venta y stock mínimo son obligatorios',
@@ -131,13 +143,13 @@ class getProducto
                 return;
             }
 
-            $control->editarProducto($id_prod, $nombre, $id_categoria, $id_unidad, $precio_venta, $stock_minimo);
+            $control->editarProducto($id_prod, $nombre, $descripcion, $id_categoria, $id_unidad, $precio_venta, $stock_minimo);
             return;
         }
 
         if (isset($_POST['btnDarBajaProducto'])) {
-            if (!$this->validarBoton((string)$_POST['btnDarBajaProducto'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnDarBajaProducto'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
@@ -146,8 +158,8 @@ class getProducto
         }
 
         if (isset($_POST['btnAceptar'])) {
-            if (!$this->validarBoton((string)$_POST['btnAceptar'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnAceptar'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
@@ -155,19 +167,7 @@ class getProducto
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexGestionarProducto.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getProducto())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

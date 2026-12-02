@@ -31,7 +31,7 @@ entity "producto" as m_prod
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-vendedor -> idx : activar(): void
+vendedor -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarSeleccionCliente(): void
@@ -58,7 +58,7 @@ group BUSCAR CLIENTE
 
   ctrl -> m_cli : buscarClientePorDocONombre(textoBusqueda: String): array
   activate m_cli
-  m_cli -> db : conectarBD(): void
+  m_cli -> db : conectarBD(): PDO
   activate db
   db --> m_cli : conn
   m_cli -> db : desconectarBD(): void
@@ -121,7 +121,7 @@ group COMPLETAR RESERVA EXISTENTE
 
   ctrl -> m_ven : obtenerReservasPendientes(id_cliente: int): array
   activate m_ven
-  m_ven -> db : conectarBD(): void
+  m_ven -> db : conectarBD(): PDO
   activate db
   db --> m_ven : conn
   m_ven -> db : desconectarBD(): void
@@ -141,7 +141,7 @@ group COMPLETAR RESERVA EXISTENTE
 
   ctrl -> m_det : obtenerDetalleReserva(id_venta: int): array
   activate m_det
-  m_det -> db : conectarBD(): void
+  m_det -> db : conectarBD(): PDO
   activate db
   db --> m_det : conn
   m_det -> db : desconectarBD(): void
@@ -209,7 +209,7 @@ group COMPLETAR RESERVA EXISTENTE
 
     ctrl -> m_ven : registrarPago(id_venta: int, metodo_pago: String, monto: double): bool
     activate m_ven
-    m_ven -> db : conectarBD(): void
+    m_ven -> db : conectarBD(): PDO
     activate db
     db --> m_ven : conn
     m_ven -> db : desconectarBD(): void
@@ -219,7 +219,7 @@ group COMPLETAR RESERVA EXISTENTE
 
     ctrl -> m_ven : actualizarVentaCompletada(id_venta: int, num_comprobante: String, tipo_comprobante: String): bool
     activate m_ven
-    m_ven -> db : conectarBD(): void
+    m_ven -> db : conectarBD(): PDO
     activate db
     db --> m_ven : conn
     m_ven -> db : desconectarBD(): void
@@ -229,7 +229,7 @@ group COMPLETAR RESERVA EXISTENTE
 
     ctrl -> m_prod : liberarYDescontarStock(id_prod: int, cantidad: int): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -368,7 +368,7 @@ group INICIAR NUEVA VENTA
 
   ctrl -> m_prod : obtenerProductosDisponibles(): array
   activate m_prod
-  m_prod -> db : conectarBD(): void
+  m_prod -> db : conectarBD(): PDO
   activate db
   db --> m_prod : conn
   m_prod -> db : desconectarBD(): void
@@ -395,9 +395,9 @@ group INICIAR NUEVA VENTA
     get_v -> ctrl : buscarItem(textoBusqueda: String): void
     activate ctrl
 
-    ctrl -> m_prod : obtenerProductosFiltrados(textoBusqueda: String): array
+    ctrl -> m_prod : obtenerProductosCatalogoFiltrados(textoBusqueda: String): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -450,7 +450,7 @@ group INICIAR NUEVA VENTA
 
     ctrl -> m_prod : verificarStockProducto(id_prod: int, cantidad: int): int
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -513,7 +513,7 @@ group INICIAR NUEVA VENTA
 
     ctrl -> m_prod : verificarStockProducto(id_prod: int, cantidad: int): int
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -666,7 +666,7 @@ group INICIAR NUEVA VENTA
       alt si montoIngresado < totalGeneral (Crear Reserva)
         ctrl -> m_ven : registrarVenta(id_cliente: int, id_usuario: int, num_comprobante: String, tipo_comprobante: String, total: double, adelanto: double, saldo: double, metodo_pago: String, estado: String): int
         activate m_ven
-        m_ven -> db : conectarBD(): void
+        m_ven -> db : conectarBD(): PDO
         activate db
         db --> m_ven : conn
         m_ven -> db : desconectarBD(): void
@@ -676,7 +676,7 @@ group INICIAR NUEVA VENTA
 
         ctrl -> m_det : registrarDetalleVenta(id_venta: int, id_prod: int, cantidad: int, precio_unitario: double, subtotal: double): bool
         activate m_det
-        m_det -> db : conectarBD(): void
+        m_det -> db : conectarBD(): PDO
         activate db
         db --> m_det : conn
         m_det -> db : desconectarBD(): void
@@ -686,7 +686,7 @@ group INICIAR NUEVA VENTA
 
         ctrl -> m_prod : separarStockProducto(id_prod: int, cantidad: int): bool
         activate m_prod
-        m_prod -> db : conectarBD(): void
+        m_prod -> db : conectarBD(): PDO
         activate db
         db --> m_prod : conn
         m_prod -> db : desconectarBD(): void
@@ -714,7 +714,7 @@ group INICIAR NUEVA VENTA
       else si montoIngresado >= totalGeneral (Venta Total)
         ctrl -> m_ven : registrarPago(id_venta: int, metodo_pago: String, monto: double): bool
         activate m_ven
-        m_ven -> db : conectarBD(): void
+        m_ven -> db : conectarBD(): PDO
         activate db
         db --> m_ven : conn
         m_ven -> db : desconectarBD(): void
@@ -724,7 +724,7 @@ group INICIAR NUEVA VENTA
 
         ctrl -> m_ven : obtenerCorrelativoComprobante(tipo_comprobante: String): String
         activate m_ven
-        m_ven -> db : conectarBD(): void
+        m_ven -> db : conectarBD(): PDO
         activate db
         db --> m_ven : conn
         m_ven -> db : desconectarBD(): void
@@ -734,7 +734,7 @@ group INICIAR NUEVA VENTA
 
         ctrl -> m_ven : registrarVenta(id_cliente: int, id_usuario: int, num_comprobante: String, tipo_comprobante: String, total: double, adelanto: double, saldo: double, metodo_pago: String, estado: String): int
         activate m_ven
-        m_ven -> db : conectarBD(): void
+        m_ven -> db : conectarBD(): PDO
         activate db
         db --> m_ven : conn
         m_ven -> db : desconectarBD(): void
@@ -744,7 +744,7 @@ group INICIAR NUEVA VENTA
 
         ctrl -> m_det : registrarDetalleVenta(id_venta: int, id_prod: int, cantidad: int, precio_unitario: double, subtotal: double): bool
         activate m_det
-        m_det -> db : conectarBD(): void
+        m_det -> db : conectarBD(): PDO
         activate db
         db --> m_det : conn
         m_det -> db : desconectarBD(): void
@@ -754,7 +754,7 @@ group INICIAR NUEVA VENTA
 
         ctrl -> m_prod : descontarStockFisico(id_prod: int, cantidad: int): bool
         activate m_prod
-        m_prod -> db : conectarBD(): void
+        m_prod -> db : conectarBD(): PDO
         activate db
         db --> m_prod : conn
         m_prod -> db : desconectarBD(): void

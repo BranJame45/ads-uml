@@ -21,7 +21,7 @@ class formCobroFinal extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Ventas &mdash; Cobro Final</span>
-                <h1>Confirmar Pago o Reserva</h1>
+                <h1>Cobro Final</h1>
                 <p>Cliente: <strong><?= htmlspecialchars($clienteNombre, ENT_QUOTES, 'UTF-8') ?></strong> &mdash; Comprobante: <strong><?= htmlspecialchars($tipoComprobante, ENT_QUOTES, 'UTF-8') ?></strong> &mdash; Total: <strong>S/ <?= number_format($totalGeneral, 2) ?></strong></p>
                 <small>Si el monto ingresado es menor al Total General, se registrará automáticamente como Reserva.</small>
             </div>

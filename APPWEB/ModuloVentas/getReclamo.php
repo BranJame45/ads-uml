@@ -36,15 +36,26 @@ class getReclamo
     {
         return $cantidad > 0 && $cantidad <= $cantidadVendida;
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getReclamo();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexAtenderReclamo.php'
+            );
+        };
+
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -57,7 +68,7 @@ class getReclamo
 
         if (isset($_POST['btnBuscarVenta'])) {
             $num_comprobante = trim((string)($_POST['txtComprobante'] ?? ''));
-            if (!$this->validarCampoBusqueda($num_comprobante)) {
+            if (!$get->validarCampoBusqueda($num_comprobante)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar un número de comprobante para buscar',
@@ -70,12 +81,12 @@ class getReclamo
         }
 
         if (isset($_POST['btnRegistrarReclamo'])) {
-            if (!$this->validarBoton((string)$_POST['btnRegistrarReclamo'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnRegistrarReclamo'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_venta = (int)($_POST['id_venta'] ?? ($_SESSION['reclamo_venta']['id_venta'] ?? 0));
-            if (!$this->validarVentaSeleccionada($id_venta)) {
+            if (!$get->validarVentaSeleccionada($id_venta)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe buscar y seleccionar una venta primero',
@@ -88,8 +99,8 @@ class getReclamo
         }
 
         if (isset($_POST['btnConfirmarReclamo'])) {
-            if (!$this->validarBoton((string)$_POST['btnConfirmarReclamo'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnConfirmarReclamo'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_venta = (int)($_POST['id_venta'] ?? ($_SESSION['reclamo_venta']['id_venta'] ?? 0));
@@ -98,7 +109,7 @@ class getReclamo
             $motivo = trim((string)($_POST['motivo'] ?? ''));
             $tipo_resolucion = trim((string)($_POST['tipo_resolucion'] ?? ''));
 
-            if ($this->validarCamposReclamo($id_prod, $cantidad, $motivo, $tipo_resolucion) === 0) {
+            if ($get->validarCamposReclamo($id_prod, $cantidad, $motivo, $tipo_resolucion) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe seleccionar producto, ingresar cantidad, motivo y tipo de resolución',
@@ -117,7 +128,7 @@ class getReclamo
                 }
             }
 
-            if (!$this->validarCantidadReclamo($cantidad, $cantidadVendida)) {
+            if (!$get->validarCantidadReclamo($cantidad, $cantidadVendida)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'La cantidad debe ser mayor a cero y no superar lo vendido',
@@ -139,19 +150,7 @@ class getReclamo
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexAtenderReclamo.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getReclamo())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

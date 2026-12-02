@@ -28,8 +28,8 @@ class formEditarInsumo extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Almacén</span>
-                <h1>Editar Insumo Químico</h1>
-                <p>Stock físico actual (sólo lectura): <strong><?= (int)$this->datosInsumo['stock_fisico'] ?></strong></p>
+                <h1>Editar Insumo</h1>
+                <p>Stock físico actual (sólo lectura): <strong><?= number_format((float)$this->datosInsumo['stock_fisico'], 2) ?></strong></p>
             </div>
             <form action="getInsumo.php" method="POST" class="form-stack" autocomplete="off">
                 <input type="hidden" name="id_prod" value="<?= (int)$this->datosInsumo['id_prod'] ?>">
@@ -37,6 +37,11 @@ class formEditarInsumo extends pantalla
                 <div class="form-group">
                     <label for="nombre">Nombre del Insumo</label>
                     <input type="text" id="nombre" name="nombre" value="<?= htmlspecialchars((string)$this->datosInsumo['nombre'], ENT_QUOTES, 'UTF-8') ?>">
+                </div>
+
+                <div class="form-group">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" name="descripcion" rows="2"><?= htmlspecialchars((string)($this->datosInsumo['descripcion'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
                 </div>
 
                 <div class="form-grid">

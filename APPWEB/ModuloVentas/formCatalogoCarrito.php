@@ -31,7 +31,7 @@ class formCatalogoCarrito extends pantalla
         <section class="card" style="margin-bottom: 1.5rem;">
             <div class="card-header">
                 <span class="eyebrow">Módulo Ventas &mdash; Catálogo</span>
-                <h1>Catálogo de Productos</h1>
+                <h1>Catálogo y Carrito</h1>
             </div>
 
             <form action="getVenta.php" method="POST" class="search-bar">
@@ -61,7 +61,7 @@ class formCatalogoCarrito extends pantalla
                             <td><?= htmlspecialchars((string)($p['codigo'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars((string)$p['nombre'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td>S/ <?= number_format((float)$p['precio_venta'], 2) ?></td>
-                            <td><?= (int)$p['stock_fisico'] ?></td>
+                            <td><?= number_format((float)$p['stock_fisico'], 2) ?></td>
                             <td>
                                 <form action="getVenta.php" method="POST" class="row-actions">
                                     <input type="hidden" name="id_prod" value="<?= (int)$p['id_prod'] ?>">

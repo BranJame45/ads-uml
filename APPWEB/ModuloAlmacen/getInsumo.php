@@ -35,11 +35,22 @@ class getInsumo
         }
         return 1;
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getInsumo();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexGestionarInsumo.php'
+            );
+        };
+
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -47,7 +58,7 @@ class getInsumo
 
         if (isset($_POST['btnBuscar'])) {
             $textoBusqueda = trim((string)($_POST['txtBuscador'] ?? ''));
-            if (!$this->validarCampoBusqueda($textoBusqueda)) {
+            if (!$get->validarCampoBusqueda($textoBusqueda)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar un nombre o categoría para buscar',
@@ -65,8 +76,8 @@ class getInsumo
         }
 
         if (isset($_POST['btnNuevoInsumo'])) {
-            if (!$this->validarBoton((string)$_POST['btnNuevoInsumo'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnNuevoInsumo'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $control->mostrarFormularioAgregar();
@@ -74,8 +85,8 @@ class getInsumo
         }
 
         if (isset($_POST['btnGuardarNuevo'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarNuevo'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarNuevo'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $nombre = trim((string)($_POST['nombre'] ?? ''));
@@ -88,7 +99,7 @@ class getInsumo
             $costo_unitario = $costoRaw !== '' ? (float)$costoRaw : 0.0;
             $stock_minimo = $stockRaw !== '' ? (float)$stockRaw : -1.0;
 
-            if ($this->validarCampos($nombre, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo) === 0) {
+            if ($get->validarCampos($nombre, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'El nombre, categoría, unidad, proveedor, stock mínimo y precio de costo son obligatorios',
@@ -102,8 +113,8 @@ class getInsumo
         }
 
         if (isset($_POST['btnEditarInsumo'])) {
-            if (!$this->validarBoton((string)$_POST['btnEditarInsumo'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnEditarInsumo'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
@@ -112,8 +123,8 @@ class getInsumo
         }
 
         if (isset($_POST['btnGuardarCambios'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarCambios'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarCambios'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
@@ -126,7 +137,7 @@ class getInsumo
             $costo_unitario = $costoRaw !== '' ? (float)$costoRaw : 0.0;
             $stock_minimo = $stockRaw !== '' ? (float)$stockRaw : -1.0;
 
-            if ($this->validarCampos($nombre, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo) === 0) {
+            if ($get->validarCampos($nombre, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'El nombre, categoría, unidad, proveedor, stock mínimo y precio de costo son obligatorios',
@@ -135,13 +146,13 @@ class getInsumo
                 return;
             }
 
-            $control->editarInsumo($id_prod, $nombre, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo);
+            $control->editarInsumo($id_prod, $nombre, $descripcion, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo);
             return;
         }
 
         if (isset($_POST['btnDarBajaInsumo'])) {
-            if (!$this->validarBoton((string)$_POST['btnDarBajaInsumo'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnDarBajaInsumo'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
@@ -150,8 +161,8 @@ class getInsumo
         }
 
         if (isset($_POST['btnAceptar'])) {
-            if (!$this->validarBoton((string)$_POST['btnAceptar'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnAceptar'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
@@ -159,19 +170,7 @@ class getInsumo
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexGestionarInsumo.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getInsumo())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

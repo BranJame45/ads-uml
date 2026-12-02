@@ -2,19 +2,15 @@
 
 require_once __DIR__ . '/controlGestionarUsuario.php';
 
-class indexGestionarUsuario
-{
-    public function activar(): void
-    {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-
-        $control = new controlGestionarUsuario();
-        $control->mostrarListado();
-    }
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
 }
 
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new indexGestionarUsuario())->activar();
+if (empty($_SESSION['usuario']['id_usu'])) {
+    header('Location: indexAutenticarUsuario.php');
+    exit;
 }
+
+$control = new controlGestionarUsuario();
+$control->mostrarListado();
+

@@ -26,7 +26,7 @@ entity "produccion_detalle" as m_pdet
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-encargado -> idx : activar(): void
+encargado -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarFormularioProduccion(): void
@@ -65,7 +65,7 @@ group BUSCAR PRODUCTO
 
   ctrl -> m_prod : buscarProductoTerminado(textoBusqueda: String): array
   activate m_prod
-  m_prod -> db : conectarBD(): void
+  m_prod -> db : conectarBD(): PDO
   activate db
   db --> m_prod : conn
   m_prod -> db : desconectarBD(): void
@@ -140,7 +140,7 @@ group CALCULAR INSUMOS
 
   ctrl -> m_rec : obtenerRecetaProducto(id_producto: int): array
   activate m_rec
-  m_rec -> db : conectarBD(): void
+  m_rec -> db : conectarBD(): PDO
   activate db
   db --> m_rec : conn
   m_rec -> db : desconectarBD(): void
@@ -180,7 +180,7 @@ group CONFIRMAR O CANCELAR PRODUCCIÓN
     get_p -> ctrl : cancelarOperacion(): void
     activate ctrl
 
-    ctrl -> f_panel : formPanelPrincipalShow(): void
+    ctrl -> f_panel : formPanelPrincipalShow(datosUsuario: array, listadoRoles: array): void
     activate f_panel
     f_panel -> pant : cabeceraShow("Panel Principal"): void
     activate pant
@@ -224,7 +224,7 @@ group CONFIRMAR O CANCELAR PRODUCCIÓN
 
     ctrl -> m_prod : verificarStockInsumos(recetaCalculada: array): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -244,7 +244,7 @@ group CONFIRMAR O CANCELAR PRODUCCIÓN
 
     ctrl -> m_produccion : registrarProduccion(id_producto: int, cantidad_producida: int, id_usuario: int): int
     activate m_produccion
-    m_produccion -> db : conectarBD(): void
+    m_produccion -> db : conectarBD(): PDO
     activate db
     db --> m_produccion : conn
     m_produccion -> db : desconectarBD(): void
@@ -254,7 +254,7 @@ group CONFIRMAR O CANCELAR PRODUCCIÓN
 
     ctrl -> m_pdet : registrarProduccionDetalle(id_produccion: int, id_insumo: int, cantidad_consumida: double): bool
     activate m_pdet
-    m_pdet -> db : conectarBD(): void
+    m_pdet -> db : conectarBD(): PDO
     activate db
     db --> m_pdet : conn
     m_pdet -> db : desconectarBD(): void
@@ -264,7 +264,7 @@ group CONFIRMAR O CANCELAR PRODUCCIÓN
 
     ctrl -> m_prod : descontarStockFisico(id_insumo: int, cantidad_consumida: double): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -274,7 +274,7 @@ group CONFIRMAR O CANCELAR PRODUCCIÓN
 
     ctrl -> m_prod : sumarStockFisico(id_producto: int, cantidad_producida: int): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void

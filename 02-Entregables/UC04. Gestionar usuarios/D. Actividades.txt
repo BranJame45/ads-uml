@@ -69,14 +69,21 @@ else (TRUE)
                 :Mostrar panel <Error> "Ya existe un usuario registrado con ese DNI";
                 stop
               else (NO)
-                :Encriptar contraseña (Hash);
-                :Registrar en la BD el nuevo usuario con estado 'Activo';
-                note right: INSERT INTO Usuario (documento, nombre_completo, username, password, estado) VALUES (?, ?, ?, ?, 'Activo')
-                :Recuperar el ID del usuario recién insertado (LAST_INSERT_ID);
-                :Insertar en la BD cada rol seleccionado para este usuario;
-                note right: INSERT INTO Usuario_Rol (id_usu, id_rol) VALUES (?, ?)
-                :Mostrar panel <Éxito> "Usuario registrado correctamente";
-                stop
+                :Consultar en la BD si ya existe un usuario con ese nombre de usuario;
+                note right: SELECT id_usu FROM Usuario WHERE username = ? AND id_usu <> 0 LIMIT 1
+                if (¿Nombre de usuario ya en uso?) then (SI)
+                  :Mostrar panel <Error> "El nombre de usuario ya está en uso";
+                  stop
+                else (NO)
+                  :Encriptar contraseña (Hash);
+                  :Registrar en la BD el nuevo usuario con estado 'Activo';
+                  note right: INSERT INTO Usuario (documento, nombre_completo, username, password, estado) VALUES (?, ?, ?, ?, 'Activo')
+                  :Recuperar el ID del usuario recién insertado (LAST_INSERT_ID);
+                  :Insertar en la BD cada rol seleccionado para este usuario;
+                  note right: INSERT INTO Usuario_Rol (id_usu, id_rol) VALUES (?, ?)
+                  :Mostrar panel <Éxito> "Usuario registrado correctamente";
+                  stop
+                endif
               endif
             endif
           endif
@@ -118,20 +125,27 @@ else (TRUE)
                 :Mostrar panel <Error> "Debe asignar al menos un rol al usuario";
                 stop
               else (SI)
-                :Actualizar datos básicos en la BD (el DNI no se modifica, es el identificador);
-                note right: UPDATE Usuario SET nombre_completo = ?, username = ? WHERE id_usu = ?
-                if (¿Escribió nueva contraseña?) then (SI)
-                  :Encriptar nueva contraseña y actualizarla en BD;
-                  note right: UPDATE Usuario SET password = ? WHERE id_usu = ?
+                :Consultar en la BD si el nombre de usuario ya pertenece a otro usuario;
+                note right: SELECT id_usu FROM Usuario WHERE username = ? AND id_usu <> ? LIMIT 1
+                if (¿Nombre de usuario ya en uso?) then (SI)
+                  :Mostrar panel <Error> "El nombre de usuario ya está en uso";
+                  stop
                 else (NO)
-                  :Mantener la contraseña actual;
+                  :Actualizar datos básicos en la BD (el DNI no se modifica, es el identificador);
+                  note right: UPDATE Usuario SET nombre_completo = ?, username = ? WHERE id_usu = ?
+                  if (¿Escribió nueva contraseña?) then (SI)
+                    :Encriptar nueva contraseña y actualizarla en BD;
+                    note right: UPDATE Usuario SET password = ? WHERE id_usu = ?
+                  else (NO)
+                    :Mantener la contraseña actual;
+                  endif
+                  :Eliminar en la BD los roles actuales del usuario;
+                  note right: DELETE FROM Usuario_Rol WHERE id_usu = ?
+                  :Insertar en la BD los nuevos roles seleccionados;
+                  note right: INSERT INTO Usuario_Rol (id_usu, id_rol) VALUES (?, ?)
+                  :Mostrar panel <Éxito> "Datos del usuario actualizados correctamente";
+                  stop
                 endif
-                :Eliminar en la BD los roles actuales del usuario;
-                note right: DELETE FROM Usuario_Rol WHERE id_usu = ?
-                :Insertar en la BD los nuevos roles seleccionados;
-                note right: INSERT INTO Usuario_Rol (id_usu, id_rol) VALUES (?, ?)
-                :Mostrar panel <Éxito> "Datos del usuario actualizados correctamente";
-                stop
               endif
             endif
           endif

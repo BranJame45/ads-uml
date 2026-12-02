@@ -36,7 +36,7 @@ class formEditarProducto extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Almacén</span>
-                <h1>Editar Producto de Limpieza</h1>
+                <h1>Editar Producto</h1>
                 <p>El stock físico actual se muestra en solo lectura y se actualiza mediante ingresos, producción o ventas.</p>
             </div>
             <form action="getProducto.php" method="POST" class="form-stack" autocomplete="off">
@@ -48,8 +48,8 @@ class formEditarProducto extends pantalla
                 </div>
 
                 <div class="form-group">
-                    <label for="descripcion">Descripción (Solo lectura)</label>
-                    <textarea id="descripcion" rows="2" readonly class="input-readonly"><?= htmlspecialchars($this->txtDescripcion, ENT_QUOTES, 'UTF-8') ?></textarea>
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" name="descripcion" rows="2"><?= htmlspecialchars($this->txtDescripcion, ENT_QUOTES, 'UTF-8') ?></textarea>
                 </div>
 
                 <div class="form-grid">

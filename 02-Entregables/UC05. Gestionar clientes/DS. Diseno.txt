@@ -27,7 +27,7 @@ entity "venta" as m_ven
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-vendedor -> idx : activar(): void
+vendedor -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarListado(): void
@@ -35,7 +35,7 @@ activate ctrl
 
 ctrl -> m_cli : obtenerClientesActivos(): array
 activate m_cli
-m_cli -> db : conectarBD(): void
+m_cli -> db : conectarBD(): PDO
 activate db
 db --> m_cli : conn
 m_cli -> db : desconectarBD(): void
@@ -76,7 +76,7 @@ group BUSCAR CLIENTE
 
   ctrl -> m_cli : obtenerClientesFiltrados(textoBusqueda: String): array
   activate m_cli
-  m_cli -> db : conectarBD(): void
+  m_cli -> db : conectarBD(): PDO
   activate db
   db --> m_cli : conn
   m_cli -> db : desconectarBD(): void
@@ -136,7 +136,7 @@ group AGREGAR CLIENTE
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_cli : obtenerClientesActivos(): array
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -198,7 +198,7 @@ group AGREGAR CLIENTE
 
     ctrl -> m_cli : verificarDocumentoDuplicado(documento: String): int
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -218,7 +218,7 @@ group AGREGAR CLIENTE
 
     ctrl -> m_cli : registrarCliente(tipo_documento: String, documento: String, nombre: String, telefono: String, correo: String, direccion: String): int
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -236,7 +236,7 @@ group AGREGAR CLIENTE
 
     ctrl -> m_cli : obtenerClientesActivos(): array
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -280,7 +280,7 @@ group EDITAR CLIENTE
 
   ctrl -> m_cli : obtenerDatosCliente(id_cliente: int): array
   activate m_cli
-  m_cli -> db : conectarBD(): void
+  m_cli -> db : conectarBD(): PDO
   activate db
   db --> m_cli : conn
   m_cli -> db : desconectarBD(): void
@@ -319,7 +319,7 @@ group EDITAR CLIENTE
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_cli : obtenerClientesActivos(): array
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -369,7 +369,7 @@ group EDITAR CLIENTE
 
     ctrl -> m_cli : actualizarCliente(id_cliente: int, nombre: String, telefono: String, correo: String, direccion: String): bool
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -387,7 +387,7 @@ group EDITAR CLIENTE
 
     ctrl -> m_cli : obtenerClientesActivos(): array
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -449,7 +449,7 @@ group ELIMINAR CLIENTE
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_cli : obtenerClientesActivos(): array
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -489,7 +489,7 @@ group ELIMINAR CLIENTE
 
     ctrl -> m_cli : verificarExistenciaActiva(id_cliente: int): int
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -509,7 +509,7 @@ group ELIMINAR CLIENTE
 
     ctrl -> m_ven : contarVentasCliente(id_cliente: int): int
     activate m_ven
-    m_ven -> db : conectarBD(): void
+    m_ven -> db : conectarBD(): PDO
     activate db
     db --> m_ven : conn
     m_ven -> db : desconectarBD(): void
@@ -529,7 +529,7 @@ group ELIMINAR CLIENTE
 
     ctrl -> m_cli : desactivarCliente(id_cliente: int): bool
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -547,7 +547,7 @@ group ELIMINAR CLIENTE
 
     ctrl -> m_cli : obtenerClientesActivos(): array
     activate m_cli
-    m_cli -> db : conectarBD(): void
+    m_cli -> db : conectarBD(): PDO
     activate db
     db --> m_cli : conn
     m_cli -> db : desconectarBD(): void
@@ -589,7 +589,7 @@ group VER HISTORIAL DE COMPRAS
 
   ctrl -> m_ven : obtenerHistorialCliente(id_cliente: int): array
   activate m_ven
-  m_ven -> db : conectarBD(): void
+  m_ven -> db : conectarBD(): PDO
   activate db
   db --> m_ven : conn
   m_ven -> db : desconectarBD(): void
@@ -617,7 +617,7 @@ group VER HISTORIAL DE COMPRAS
   ctrl -> ctrl : mostrarListado(): void
   ctrl -> m_cli : obtenerClientesActivos(): array
   activate m_cli
-  m_cli -> db : conectarBD(): void
+  m_cli -> db : conectarBD(): PDO
   activate db
   db --> m_cli : conn
   m_cli -> db : desconectarBD(): void

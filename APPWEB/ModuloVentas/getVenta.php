@@ -40,15 +40,26 @@ class getVenta
         }
         return false;
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getVenta();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexRegistrarVenta.php'
+            );
+        };
+
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -66,12 +77,12 @@ class getVenta
         }
 
         if (isset($_POST['btnCompletarReserva'])) {
-            if (!$this->validarBoton((string)$_POST['btnCompletarReserva'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnCompletarReserva'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_cliente = (int)($_POST['id_cliente'] ?? ($_SESSION['venta_cliente']['id_cliente'] ?? 0));
-            if (!$this->validarSeleccionCliente($id_cliente)) {
+            if (!$get->validarSeleccionCliente($id_cliente)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe seleccionar un cliente para completar una reserva',
@@ -84,8 +95,8 @@ class getVenta
         }
 
         if (isset($_POST['btnConfirmarPago'])) {
-            if (!$this->validarBoton((string)$_POST['btnConfirmarPago'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnConfirmarPago'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_venta = (int)($_POST['id_venta'] ?? 0);
@@ -93,7 +104,7 @@ class getVenta
             $montoIngresado = (float)($_POST['montoIngresado'] ?? 0.0);
             $saldoPendiente = (float)($_POST['saldoPendiente'] ?? 0.0);
 
-            if (!$this->validarMontoReserva($montoIngresado, $saldoPendiente)) {
+            if (!$get->validarMontoReserva($montoIngresado, $saldoPendiente)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'El monto debe cubrir el saldo completo de la reserva',
@@ -106,12 +117,12 @@ class getVenta
         }
 
         if (isset($_POST['btnIniciarNuevaVenta'])) {
-            if (!$this->validarBoton((string)$_POST['btnIniciarNuevaVenta'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnIniciarNuevaVenta'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_cliente = (int)($_POST['id_cliente'] ?? ($_SESSION['venta_cliente']['id_cliente'] ?? 0));
-            if (!$this->validarSeleccionCliente($id_cliente)) {
+            if (!$get->validarSeleccionCliente($id_cliente)) {
                 $control->solicitarConfirmacionPublicoGeneral();
                 return;
             }
@@ -120,8 +131,8 @@ class getVenta
         }
 
         if (isset($_POST['btnAceptar'])) {
-            if (!$this->validarBoton((string)$_POST['btnAceptar'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnAceptar'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $control->iniciarNuevaVenta(0);
@@ -135,13 +146,13 @@ class getVenta
         }
 
         if (isset($_POST['btnAgregarCarrito'])) {
-            if (!$this->validarBoton((string)$_POST['btnAgregarCarrito'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnAgregarCarrito'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
             $cantidad = (int)($_POST['cantidad'] ?? 0);
-            if ($this->validarCantidad($cantidad) === 0) {
+            if ($get->validarCantidad($cantidad) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'La cantidad ingresada debe ser mayor a cero',
@@ -154,13 +165,13 @@ class getVenta
         }
 
         if (isset($_POST['btnModificarCantidad'])) {
-            if (!$this->validarBoton((string)$_POST['btnModificarCantidad'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnModificarCantidad'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
             $cantidad = (int)($_POST['cantidad'] ?? 0);
-            if ($this->validarCantidad($cantidad) === 0) {
+            if ($get->validarCantidad($cantidad) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'La cantidad ingresada debe ser mayor a cero',
@@ -173,8 +184,8 @@ class getVenta
         }
 
         if (isset($_POST['btnEliminarItem'])) {
-            if (!$this->validarBoton((string)$_POST['btnEliminarItem'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnEliminarItem'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
@@ -183,11 +194,11 @@ class getVenta
         }
 
         if (isset($_POST['btnProcesarVenta'])) {
-            if (!$this->validarBoton((string)$_POST['btnProcesarVenta'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnProcesarVenta'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
-            if (!$this->validarCarritoNoVacio()) {
+            if (!$get->validarCarritoNoVacio()) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe agregar productos al carrito',
@@ -199,7 +210,7 @@ class getVenta
             $id_cliente = (int)($_SESSION['venta_cliente']['id_cliente'] ?? 0);
             $tipo_documento = (string)($_SESSION['venta_cliente']['tipo_documento'] ?? '');
 
-            if (!$this->validarComprobanteCliente($tipoComprobante, $id_cliente, $tipo_documento)) {
+            if (!$get->validarComprobanteCliente($tipoComprobante, $id_cliente, $tipo_documento)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Para Factura requiere cliente con RUC y para Boleta cliente con DNI o Público General',
@@ -212,8 +223,8 @@ class getVenta
         }
 
         if (isset($_POST['btnConfirmarTransaccion'])) {
-            if (!$this->validarBoton((string)$_POST['btnConfirmarTransaccion'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnConfirmarTransaccion'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $metodo_pago = trim((string)($_POST['metodo_pago'] ?? 'Efectivo'));
@@ -235,19 +246,7 @@ class getVenta
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexRegistrarVenta.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getVenta())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

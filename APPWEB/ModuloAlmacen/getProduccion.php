@@ -29,15 +29,26 @@ class getProduccion
     {
         return !empty($recetaCalculada);
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getProduccion();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexRegistrarProduccion.php'
+            );
+        };
+
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -50,7 +61,7 @@ class getProduccion
 
         if (isset($_POST['btnBuscarProducto'])) {
             $textoBusqueda = trim((string)($_POST['txtBuscarProducto'] ?? ''));
-            if (!$this->validarCampoBusqueda($textoBusqueda)) {
+            if (!$get->validarCampoBusqueda($textoBusqueda)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar un nombre o código de producto',
@@ -63,12 +74,12 @@ class getProduccion
         }
 
         if (isset($_POST['btnCalcularInsumos'])) {
-            if (!$this->validarBoton((string)$_POST['btnCalcularInsumos'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnCalcularInsumos'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_producto = (int)($_POST['id_producto'] ?? ($_SESSION['prod_producto']['id_prod'] ?? 0));
-            if (!$this->validarProductoEnSesion($id_producto)) {
+            if (!$get->validarProductoEnSesion($id_producto)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe buscar y seleccionar un producto antes de calcular',
@@ -78,7 +89,7 @@ class getProduccion
             }
 
             $cantidad_producir = (int)($_POST['cantidad_producir'] ?? 0);
-            if (!$this->validarCantidadProducir($cantidad_producir)) {
+            if (!$get->validarCantidadProducir($cantidad_producir)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'La cantidad a producir debe ser mayor a cero',
@@ -92,12 +103,12 @@ class getProduccion
         }
 
         if (isset($_POST['btnConfirmarProduccion'])) {
-            if (!$this->validarBoton((string)$_POST['btnConfirmarProduccion'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnConfirmarProduccion'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $recetaCalculada = $_SESSION['prod_receta'] ?? [];
-            if (!$this->validarRecetaEnSesion($recetaCalculada)) {
+            if (!$get->validarRecetaEnSesion($recetaCalculada)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe calcular los insumos requeridos antes de confirmar',
@@ -114,19 +125,7 @@ class getProduccion
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexRegistrarProduccion.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getProduccion())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

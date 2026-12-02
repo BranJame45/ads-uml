@@ -25,7 +25,7 @@ entity "proveedor" as m_prov
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-encargado -> idx : activar(): void
+encargado -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarListado(): void
@@ -33,7 +33,7 @@ activate ctrl
 
 ctrl -> m_prov : obtenerProveedoresActivos(): array
 activate m_prov
-m_prov -> db : conectarBD(): void
+m_prov -> db : conectarBD(): PDO
 activate db
 db --> m_prov : conn
 m_prov -> db : desconectarBD(): void
@@ -74,7 +74,7 @@ group BUSCAR PROVEEDOR
 
   ctrl -> m_prov : obtenerProveedoresFiltrados(textoBusqueda: String): array
   activate m_prov
-  m_prov -> db : conectarBD(): void
+  m_prov -> db : conectarBD(): PDO
   activate db
   db --> m_prov : conn
   m_prov -> db : desconectarBD(): void
@@ -134,7 +134,7 @@ group AGREGAR PROVEEDOR
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_prov : obtenerProveedoresActivos(): array
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -184,7 +184,7 @@ group AGREGAR PROVEEDOR
 
     ctrl -> m_prov : verificarRucDuplicado(ruc: String): int
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -204,7 +204,7 @@ group AGREGAR PROVEEDOR
 
     ctrl -> m_prov : registrarProveedor(razon_social: String, ruc: String, telefono: String, correo: String, direccion: String): int
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -222,7 +222,7 @@ group AGREGAR PROVEEDOR
 
     ctrl -> m_prov : obtenerProveedoresActivos(): array
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -266,7 +266,7 @@ group EDITAR PROVEEDOR
 
   ctrl -> m_prov : obtenerDatosProveedor(id_prov: int): array
   activate m_prov
-  m_prov -> db : conectarBD(): void
+  m_prov -> db : conectarBD(): PDO
   activate db
   db --> m_prov : conn
   m_prov -> db : desconectarBD(): void
@@ -305,7 +305,7 @@ group EDITAR PROVEEDOR
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_prov : obtenerProveedoresActivos(): array
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -355,7 +355,7 @@ group EDITAR PROVEEDOR
 
     ctrl -> m_prov : actualizarProveedor(id_prov: int, razon_social: String, telefono: String, correo: String, direccion: String): bool
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -373,7 +373,7 @@ group EDITAR PROVEEDOR
 
     ctrl -> m_prov : obtenerProveedoresActivos(): array
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -435,7 +435,7 @@ group ELIMINAR PROVEEDOR
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_prov : obtenerProveedoresActivos(): array
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -475,7 +475,7 @@ group ELIMINAR PROVEEDOR
 
     ctrl -> m_prov : verificarExistenciaActiva(id_prov: int): int
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -495,7 +495,7 @@ group ELIMINAR PROVEEDOR
 
     ctrl -> m_prov : desactivarProveedor(id_prov: int): bool
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -513,7 +513,7 @@ group ELIMINAR PROVEEDOR
 
     ctrl -> m_prov : obtenerProveedoresActivos(): array
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void

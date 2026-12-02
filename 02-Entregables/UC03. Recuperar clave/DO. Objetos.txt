@@ -78,7 +78,7 @@ class "CC_RecuperarClaveController" as ctrl <<Controlador>> {
 class "CE_usuario" as e_usuario <<Entidad>> {
   - id_usu : INT
   - username : VARCHAR(50)
-  - password : VARCHAR(8)
+  - password : VARCHAR(255)
   - pregunta_secreta : VARCHAR(150)
   - respuesta_secreta : VARCHAR(100)
   - estado : VARCHAR(10)

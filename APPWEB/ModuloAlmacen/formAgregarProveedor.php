@@ -20,7 +20,7 @@ class formAgregarProveedor extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Almacén</span>
-                <h1>Registrar Nuevo Proveedor</h1>
+                <h1>Nuevo Proveedor</h1>
                 <p>Todos los campos son obligatorios. El RUC (11 dígitos) es el identificador único del proveedor.</p>
             </div>
             <form action="getProveedor.php" method="POST" class="form-stack" autocomplete="off">

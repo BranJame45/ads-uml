@@ -20,9 +20,9 @@ package "shared" {
   }
 
   class "ViewMensajeSistema" as b_msg {
-    - lblTitulo : JLabel
-    - lblDescripcion : JLabel
-    - btnAceptar : JButton
+    - lblTitulo : label
+    - lblDescripcion : label
+    - btnAceptar : button
     --
     + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
   }
@@ -35,7 +35,6 @@ package "shared" {
 ' ============================================================
 package "Módulo Ventas" {
   class "indexAtenderReclamo" as idx {
-    + activar(): void
   }
 
   class "formAtenderReclamo" as f_atend {
@@ -63,7 +62,6 @@ package "Módulo Ventas" {
   }
 
   class "getReclamo" as get_r {
-    + procesarPOST(): void
     + validarBoton(btn: String): bool
     + validarCampoBusqueda(num_comprobante: String): bool
     + validarVentaSeleccionada(id_venta: int): bool
@@ -89,7 +87,7 @@ package "Módulo Ventas" {
 ' ============================================================
 package "Modelos" {
   class "conexion" as db {
-    + conectarBD(): void
+    + conectarBD(): PDO
     + desconectarBD(): void
     + beginTransaction(): void
     + commit(): void
@@ -136,7 +134,7 @@ package "Modelos" {
   class "producto" as m_prod {
     - id_prod : int (PK)
     - nombre : String
-    - stock_fisico : int
+    - stock_fisico : double
     --
     + sumarStockFisico(id_prod: int, cantidad: int): bool
     + descontarStockFisico(id_prod: int, cantidad: int): bool

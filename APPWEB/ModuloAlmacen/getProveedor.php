@@ -50,11 +50,22 @@ class getProveedor
         }
         return 1;
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getProveedor();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexGestionarProveedor.php'
+            );
+        };
+
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -62,7 +73,7 @@ class getProveedor
 
         if (isset($_POST['btnBuscar'])) {
             $textoBusqueda = trim((string)($_POST['txtBuscador'] ?? ''));
-            if (!$this->validarCampoBusqueda($textoBusqueda)) {
+            if (!$get->validarCampoBusqueda($textoBusqueda)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar una razón social o RUC para buscar',
@@ -80,8 +91,8 @@ class getProveedor
         }
 
         if (isset($_POST['btnNuevoProveedor'])) {
-            if (!$this->validarBoton((string)$_POST['btnNuevoProveedor'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnNuevoProveedor'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $control->mostrarFormularioAgregar();
@@ -89,8 +100,8 @@ class getProveedor
         }
 
         if (isset($_POST['btnGuardarNuevo'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarNuevo'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarNuevo'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $razon_social = trim((string)($_POST['razon_social'] ?? ''));
@@ -99,7 +110,7 @@ class getProveedor
             $correo = trim((string)($_POST['correo'] ?? ''));
             $direccion = trim((string)($_POST['direccion'] ?? ''));
 
-            if ($this->validarCampos($razon_social, $ruc, $telefono, $correo, $direccion) === 0) {
+            if ($get->validarCampos($razon_social, $ruc, $telefono, $correo, $direccion) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'La razón social, RUC, teléfono, correo y dirección son obligatorios',
@@ -113,8 +124,8 @@ class getProveedor
         }
 
         if (isset($_POST['btnEditarProveedor'])) {
-            if (!$this->validarBoton((string)$_POST['btnEditarProveedor'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnEditarProveedor'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prov = (int)($_POST['id_prov'] ?? 0);
@@ -123,8 +134,8 @@ class getProveedor
         }
 
         if (isset($_POST['btnGuardarCambios'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarCambios'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarCambios'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prov = (int)($_POST['id_prov'] ?? 0);
@@ -133,7 +144,7 @@ class getProveedor
             $correo = trim((string)($_POST['correo'] ?? ''));
             $direccion = trim((string)($_POST['direccion'] ?? ''));
 
-            if ($this->validarCamposEdicion($razon_social, $telefono, $correo, $direccion) === 0) {
+            if ($get->validarCamposEdicion($razon_social, $telefono, $correo, $direccion) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'La razón social, teléfono, correo y dirección son obligatorios',
@@ -147,8 +158,8 @@ class getProveedor
         }
 
         if (isset($_POST['btnEliminarProveedor'])) {
-            if (!$this->validarBoton((string)$_POST['btnEliminarProveedor'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnEliminarProveedor'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prov = (int)($_POST['id_prov'] ?? 0);
@@ -157,8 +168,8 @@ class getProveedor
         }
 
         if (isset($_POST['btnAceptar'])) {
-            if (!$this->validarBoton((string)$_POST['btnAceptar'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnAceptar'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_prov = (int)($_POST['id_prod'] ?? ($_POST['id_prov'] ?? 0));
@@ -166,19 +177,7 @@ class getProveedor
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexGestionarProveedor.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getProveedor())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

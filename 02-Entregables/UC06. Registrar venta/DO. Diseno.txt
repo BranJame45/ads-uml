@@ -20,9 +20,9 @@ package "shared" {
   }
 
   class "ViewMensajeSistema" as b_msg {
-    - lblTitulo : JLabel
-    - lblDescripcion : JLabel
-    - btnAceptar : JButton
+    - lblTitulo : label
+    - lblDescripcion : label
+    - btnAceptar : button
     --
     + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
   }
@@ -50,7 +50,6 @@ package "shared" {
 ' ============================================================
 package "Módulo Ventas" {
   class "indexRegistrarVenta" as idx {
-    + activar(): void
   }
 
   class "formSeleccionCliente" as f_sel {
@@ -113,7 +112,6 @@ package "Módulo Ventas" {
   }
 
   class "getVenta" as get_v {
-    + procesarPOST(): void
     + validarBoton(btn: String): bool
     + validarSeleccionCliente(id_cliente: int): bool
     + validarMontoReserva(montoIngresado: double, saldoPendiente: double): bool
@@ -152,7 +150,7 @@ package "Módulo Ventas" {
 ' ============================================================
 package "Modelos" {
   class "conexion" as db {
-    + conectarBD(): void
+    + conectarBD(): PDO
     + desconectarBD(): void
     + beginTransaction(): void
     + commit(): void
@@ -206,12 +204,12 @@ package "Modelos" {
     - codigo : String
     - nombre : String
     - precio_venta : double
-    - stock_fisico : int
-    - stock_separado : int
+    - stock_fisico : double
+    - stock_separado : double
     - estado : String
     --
     + obtenerProductosDisponibles(): array
-    + obtenerProductosFiltrados(textoBusqueda: String): array
+    + obtenerProductosCatalogoFiltrados(textoBusqueda: String): array
     + verificarStockProducto(id_prod: int, cantidad: int): int
     + liberarYDescontarStock(id_prod: int, cantidad: int): bool
     + separarStockProducto(id_prod: int, cantidad: int): bool

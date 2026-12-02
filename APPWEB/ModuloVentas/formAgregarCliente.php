@@ -21,7 +21,7 @@ class formAgregarCliente extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Ventas</span>
-                <h1>Registrar Nuevo Cliente</h1>
+                <h1>Nuevo Cliente</h1>
                 <p>Complete el tipo y número de documento (8 dígitos DNI / 11 dígitos RUC) y los datos de contacto.</p>
             </div>
             <form action="getCliente.php" method="POST" class="form-stack" autocomplete="off">

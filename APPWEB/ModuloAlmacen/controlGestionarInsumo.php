@@ -93,6 +93,7 @@ class controlGestionarInsumo
     public function editarInsumo(
         int $id_prod,
         string $nombre,
+        string $descripcion,
         int $id_categoria,
         int $id_unidad,
         int $id_prov,
@@ -109,7 +110,7 @@ class controlGestionarInsumo
             return;
         }
 
-        $modelo->actualizarInsumo($id_prod, $nombre, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo);
+        $modelo->actualizarInsumo($id_prod, $nombre, $descripcion, $id_categoria, $id_unidad, $id_prov, $costo_unitario, $stock_minimo);
 
         (new ViewMensajeSistema())->viewMensajeSistemaShow(
             'Éxito',

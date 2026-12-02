@@ -84,7 +84,7 @@ class controlRegistrarProduccion
             $calculada[] = [
                 'id_insumo' => (int)$r['id_insumo'],
                 'nombre' => (string)$r['nombre'],
-                'stock_fisico' => (int)$r['stock_fisico'],
+                'stock_fisico' => (float)$r['stock_fisico'],
                 'cantidad_unitaria' => (float)$r['cantidad_unitaria'],
                 'cantidad_requerida' => round((float)$r['cantidad_unitaria'] * $cantidad_producir, 2),
             ];

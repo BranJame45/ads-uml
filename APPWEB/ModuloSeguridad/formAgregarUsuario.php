@@ -24,7 +24,7 @@ class formAgregarUsuario extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Seguridad</span>
-                <h1>Registrar Nuevo Usuario</h1>
+                <h1>Nuevo Usuario</h1>
                 <p>Complete los datos y asigne al menos un rol en el sistema.</p>
             </div>
             <form action="getUsuario.php" method="POST" class="form-stack" autocomplete="off">

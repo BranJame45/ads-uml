@@ -25,7 +25,7 @@ entity "producto" as m_prod
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-encargado -> idx : activar(): void
+encargado -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarListado(): void
@@ -33,7 +33,7 @@ activate ctrl
 
 ctrl -> m_mov : obtenerMovimientos(): array
 activate m_mov
-m_mov -> db : conectarBD(): void
+m_mov -> db : conectarBD(): PDO
 activate db
 db --> m_mov : conn
 m_mov -> db : desconectarBD(): void
@@ -62,7 +62,7 @@ group FILTRAR MOVIMIENTOS
 
   ctrl -> m_mov : obtenerMovimientosFiltrados(tipo: String, item: String, fechaInicio: String, fechaFin: String): array
   activate m_mov
-  m_mov -> db : conectarBD(): void
+  m_mov -> db : conectarBD(): PDO
   activate db
   db --> m_mov : conn
   m_mov -> db : desconectarBD(): void
@@ -103,7 +103,7 @@ group VER DETALLE Y KARDEX
 
   ctrl -> m_mov : obtenerDetalleMovimiento(id_movimiento: int): array
   activate m_mov
-  m_mov -> db : conectarBD(): void
+  m_mov -> db : conectarBD(): PDO
   activate db
   db --> m_mov : conn
   m_mov -> db : desconectarBD(): void
@@ -123,7 +123,7 @@ group VER DETALLE Y KARDEX
 
   ctrl -> m_mov : obtenerKardexItem(id_prod: int): array
   activate m_mov
-  m_mov -> db : conectarBD(): void
+  m_mov -> db : conectarBD(): PDO
   activate db
   db --> m_mov : conn
   m_mov -> db : desconectarBD(): void
@@ -151,7 +151,7 @@ group VER DETALLE Y KARDEX
   ctrl -> ctrl : mostrarListado(): void
   ctrl -> m_mov : obtenerMovimientos(): array
   activate m_mov
-  m_mov -> db : conectarBD(): void
+  m_mov -> db : conectarBD(): PDO
   activate db
   db --> m_mov : conn
   m_mov -> db : desconectarBD(): void
@@ -193,7 +193,7 @@ group ANULAR MOVIMIENTO
 
   ctrl -> m_mov : obtenerDatosAnulacion(id_movimiento: int): array
   activate m_mov
-  m_mov -> db : conectarBD(): void
+  m_mov -> db : conectarBD(): PDO
   activate db
   db --> m_mov : conn
   m_mov -> db : desconectarBD(): void
@@ -232,7 +232,7 @@ group ANULAR MOVIMIENTO
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_mov : obtenerMovimientos(): array
     activate m_mov
-    m_mov -> db : conectarBD(): void
+    m_mov -> db : conectarBD(): PDO
     activate db
     db --> m_mov : conn
     m_mov -> db : desconectarBD(): void
@@ -283,7 +283,7 @@ group ANULAR MOVIMIENTO
     alt si es movimiento de Entrada
       ctrl -> m_prod : descontarStockFisico(id_prod: int, cantidad: double): bool
       activate m_prod
-      m_prod -> db : conectarBD(): void
+      m_prod -> db : conectarBD(): PDO
       activate db
       db --> m_prod : conn
       m_prod -> db : desconectarBD(): void
@@ -293,7 +293,7 @@ group ANULAR MOVIMIENTO
     else si es movimiento de Salida
       ctrl -> m_prod : sumarStockFisico(id_prod: int, cantidad: double): bool
       activate m_prod
-      m_prod -> db : conectarBD(): void
+      m_prod -> db : conectarBD(): PDO
       activate db
       db --> m_prod : conn
       m_prod -> db : desconectarBD(): void
@@ -304,7 +304,7 @@ group ANULAR MOVIMIENTO
 
     ctrl -> m_mov : anularMovimiento(id_movimiento: int, id_usuario: int, motivo_anulacion: String): bool
     activate m_mov
-    m_mov -> db : conectarBD(): void
+    m_mov -> db : conectarBD(): PDO
     activate db
     db --> m_mov : conn
     m_mov -> db : desconectarBD(): void
@@ -322,7 +322,7 @@ group ANULAR MOVIMIENTO
 
     ctrl -> m_mov : obtenerMovimientos(): array
     activate m_mov
-    m_mov -> db : conectarBD(): void
+    m_mov -> db : conectarBD(): PDO
     activate db
     db --> m_mov : conn
     m_mov -> db : desconectarBD(): void

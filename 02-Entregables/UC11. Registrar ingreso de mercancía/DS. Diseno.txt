@@ -27,7 +27,7 @@ entity "producto" as m_prod
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-encargado -> idx : activar(): void
+encargado -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarHistorial(): void
@@ -35,7 +35,7 @@ activate ctrl
 
 ctrl -> m_ing : obtenerHistorialIngresos(): array
 activate m_ing
-m_ing -> db : conectarBD(): void
+m_ing -> db : conectarBD(): PDO
 activate db
 db --> m_ing : conn
 m_ing -> db : desconectarBD(): void
@@ -76,7 +76,7 @@ group VER DETALLE DE INGRESO
 
   ctrl -> m_det : obtenerDetalleIngreso(id_ingreso: int): array
   activate m_det
-  m_det -> db : conectarBD(): void
+  m_det -> db : conectarBD(): PDO
   activate db
   db --> m_det : conn
   m_det -> db : desconectarBD(): void
@@ -114,7 +114,7 @@ group VER DETALLE DE INGRESO
   ctrl -> ctrl : mostrarHistorial(): void
   ctrl -> m_ing : obtenerHistorialIngresos(): array
   activate m_ing
-  m_ing -> db : conectarBD(): void
+  m_ing -> db : conectarBD(): PDO
   activate db
   db --> m_ing : conn
   m_ing -> db : desconectarBD(): void
@@ -156,7 +156,7 @@ group NUEVO INGRESO DE MERCANCÍA
 
   ctrl -> m_prod : obtenerItemsActivos(): array
   activate m_prod
-  m_prod -> db : conectarBD(): void
+  m_prod -> db : conectarBD(): PDO
   activate db
   db --> m_prod : conn
   m_prod -> db : desconectarBD(): void
@@ -185,7 +185,7 @@ group NUEVO INGRESO DE MERCANCÍA
 
     ctrl -> m_prov : obtenerProveedoresFiltrados(textoBusqueda: String): array
     activate m_prov
-    m_prov -> db : conectarBD(): void
+    m_prov -> db : conectarBD(): PDO
     activate db
     db --> m_prov : conn
     m_prov -> db : desconectarBD(): void
@@ -299,7 +299,7 @@ group NUEVO INGRESO DE MERCANCÍA
     ctrl -> ctrl : mostrarHistorial(): void
     ctrl -> m_ing : obtenerHistorialIngresos(): array
     activate m_ing
-    m_ing -> db : conectarBD(): void
+    m_ing -> db : conectarBD(): PDO
     activate db
     db --> m_ing : conn
     m_ing -> db : desconectarBD(): void
@@ -349,7 +349,7 @@ group NUEVO INGRESO DE MERCANCÍA
 
     ctrl -> m_ing : obtenerCorrelativoIngreso(): int
     activate m_ing
-    m_ing -> db : conectarBD(): void
+    m_ing -> db : conectarBD(): PDO
     activate db
     db --> m_ing : conn
     m_ing -> db : desconectarBD(): void
@@ -359,7 +359,7 @@ group NUEVO INGRESO DE MERCANCÍA
 
     ctrl -> m_ing : registrarIngreso(id_prov: int, id_usuario: int, num_ingreso: int, num_comprobante_prov: String, costo_total: double): int
     activate m_ing
-    m_ing -> db : conectarBD(): void
+    m_ing -> db : conectarBD(): PDO
     activate db
     db --> m_ing : conn
     m_ing -> db : desconectarBD(): void
@@ -369,7 +369,7 @@ group NUEVO INGRESO DE MERCANCÍA
 
     ctrl -> m_det : registrarDetalleIngreso(id_ingreso: int, id_prod: int, cantidad: double, costo_unitario: double, subtotal: double): bool
     activate m_det
-    m_det -> db : conectarBD(): void
+    m_det -> db : conectarBD(): PDO
     activate db
     db --> m_det : conn
     m_det -> db : desconectarBD(): void
@@ -379,7 +379,7 @@ group NUEVO INGRESO DE MERCANCÍA
 
     ctrl -> m_prod : sumarStockFisico(id_prod: int, cantidad: double): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -397,7 +397,7 @@ group NUEVO INGRESO DE MERCANCÍA
 
     ctrl -> m_ing : obtenerHistorialIngresos(): array
     activate m_ing
-    m_ing -> db : conectarBD(): void
+    m_ing -> db : conectarBD(): PDO
     activate db
     db --> m_ing : conn
     m_ing -> db : desconectarBD(): void

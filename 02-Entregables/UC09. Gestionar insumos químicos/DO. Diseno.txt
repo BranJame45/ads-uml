@@ -20,9 +20,9 @@ package "shared" {
   }
 
   class "ViewMensajeSistema" as b_msg {
-    - lblTitulo : JLabel
-    - lblDescripcion : JLabel
-    - btnAceptar : JButton
+    - lblTitulo : label
+    - lblDescripcion : label
+    - btnAceptar : button
     --
     + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
   }
@@ -44,7 +44,6 @@ package "shared" {
 ' ============================================================
 package "Módulo Almacén" {
   class "indexGestionarInsumo" as idx {
-    + activar(): void
   }
 
   class "formGestionarInsumo" as f_gest {
@@ -88,19 +87,18 @@ package "Módulo Almacén" {
   }
 
   class "getInsumo" as get_i {
-    + procesarPOST(): void
     + validarBoton(btn: String): bool
     + validarCampoBusqueda(textoBusqueda: String): bool
-    + validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): int
+    + validarCampos(nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): int
   }
 
   class "controlGestionarInsumo" as ctrl {
     + mostrarListado(): void
     + buscarInsumos(textoBusqueda: String): void
     + mostrarFormularioAgregar(): void
-    + agregarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): void
+    + agregarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): void
     + mostrarFormularioEditar(id_prod: int): void
-    + editarInsumo(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): void
+    + editarInsumo(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): void
     + confirmarBaja(id_prod: int): void
     + darBajaInsumo(id_prod: int): void
     + cancelarOperacion(): void
@@ -116,7 +114,7 @@ package "Módulo Almacén" {
 ' ============================================================
 package "Modelos" {
   class "conexion" as db {
-    + conectarBD(): void
+    + conectarBD(): PDO
     + desconectarBD(): void
     + beginTransaction(): void
     + commit(): void
@@ -131,18 +129,18 @@ package "Modelos" {
     - id_unidad : int (FK)
     - id_prov : int (FK)
     - costo_unitario : double
-    - stock_minimo : int
-    - stock_fisico : int
+    - stock_minimo : double
+    - stock_fisico : double
     - tipo : String
     - estado : String
     --
     + obtenerInsumosActivos(): array
     + obtenerInsumosFiltrados(textoBusqueda: String): array
     + verificarNombreInsumoDuplicado(nombre: String): int
-    + registrarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): int
+    + registrarInsumo(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): int
     + obtenerDatosInsumo(id_prod: int): array
     + verificarNombreEnOtroInsumo(nombre: String, id_prod: int): int
-    + actualizarInsumo(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: int): bool
+    + actualizarInsumo(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, id_prov: int, costo_unitario: double, stock_minimo: double): bool
     + verificarExistenciaInsumoActiva(id_prod: int): int
     + desactivarInsumo(id_prod: int): bool
   }

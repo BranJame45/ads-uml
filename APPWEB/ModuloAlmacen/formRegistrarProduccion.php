@@ -40,7 +40,7 @@ class formRegistrarProduccion extends pantalla
                     <p>
                         <strong>Producto:</strong> <?= htmlspecialchars((string)$datosProducto['nombre'], ENT_QUOTES, 'UTF-8') ?>
                         &nbsp;|&nbsp; <strong>Código:</strong> <?= htmlspecialchars((string)($datosProducto['codigo'] ?? '-'), ENT_QUOTES, 'UTF-8') ?>
-                        &nbsp;|&nbsp; <strong>Stock Actual Terminado:</strong> <?= (int)$datosProducto['stock_fisico'] ?>
+                        &nbsp;|&nbsp; <strong>Stock Actual Terminado:</strong> <?= number_format((float)$datosProducto['stock_fisico'], 2) ?>
                     </p>
                 <?php else: ?>
                     <p>Ningún producto seleccionado.</p>
@@ -86,7 +86,7 @@ class formRegistrarProduccion extends pantalla
                         <tr>
                             <td><?= htmlspecialchars((string)$r['nombre'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= number_format((float)$r['cantidad_requerida'], 2) ?></td>
-                            <td><?= (int)$r['stock_fisico'] ?></td>
+                            <td><?= number_format((float)$r['stock_fisico'], 2) ?></td>
                             <td>
                                 <span class="badge <?= $suficiente ? 'badge-success' : 'badge-danger' ?>">
                                     <?= $suficiente ? 'Disponible' : 'Insuficiente' ?>

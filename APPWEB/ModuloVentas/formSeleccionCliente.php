@@ -23,7 +23,7 @@ class formSeleccionCliente extends pantalla
         <section class="card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Ventas &mdash; POS</span>
-                <h1>Registrar Venta</h1>
+                <h1>Selección de Cliente</h1>
                 <p>Busque un cliente por DNI/RUC o nombre, o inicie una venta directa a Público General.</p>
             </div>
 

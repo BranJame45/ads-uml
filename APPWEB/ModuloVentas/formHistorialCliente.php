@@ -18,7 +18,7 @@ class formHistorialCliente extends pantalla
             <div class="toolbar">
                 <div>
                     <span class="eyebrow">Módulo Ventas</span>
-                    <h1>Historial de Compras del Cliente</h1>
+                    <h1>Historial de Compras</h1>
                 </div>
                 <form action="getCliente.php" method="POST">
                     <button type="submit" name="btnCerrar" value="<?= htmlspecialchars($this->btnCerrar, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline">

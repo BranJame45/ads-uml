@@ -20,9 +20,9 @@ package "shared" {
   }
 
   class "ViewMensajeSistema" as b_msg {
-    - lblTitulo : JLabel
-    - lblDescripcion : JLabel
-    - btnAceptar : JButton
+    - lblTitulo : label
+    - lblDescripcion : label
+    - btnAceptar : button
     --
     + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
   }
@@ -44,7 +44,6 @@ package "shared" {
 ' ============================================================
 package "Módulo Ventas" {
   class "indexGestionarCliente" as idx {
-    + activar(): void
   }
 
   class "formGestionarCliente" as f_gest {
@@ -93,7 +92,6 @@ package "Módulo Ventas" {
   }
 
   class "getCliente" as get_c {
-    + procesarPOST(): void
     + validarBoton(btn: String): bool
     + validarCampoBusqueda(textoBusqueda: String): bool
     + validarCampos(tipo_documento: String, documento: String, nombre: String): int
@@ -125,7 +123,7 @@ package "Módulo Ventas" {
 ' ============================================================
 package "Modelos" {
   class "conexion" as db {
-    + conectarBD(): void
+    + conectarBD(): PDO
     + desconectarBD(): void
     + beginTransaction(): void
     + commit(): void

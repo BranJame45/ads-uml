@@ -14,15 +14,26 @@ class getMovimiento
     {
         return trim($motivo_anulacion) !== '';
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getMovimiento();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexGestionarMovimientos.php'
+            );
+        };
+
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -43,8 +54,8 @@ class getMovimiento
         }
 
         if (isset($_POST['btnVerDetalle'])) {
-            if (!$this->validarBoton((string)$_POST['btnVerDetalle'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnVerDetalle'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_movimiento = (int)($_POST['id_movimiento'] ?? 0);
@@ -53,8 +64,8 @@ class getMovimiento
         }
 
         if (isset($_POST['btnAnularMovimiento'])) {
-            if (!$this->validarBoton((string)$_POST['btnAnularMovimiento'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnAnularMovimiento'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_movimiento = (int)($_POST['id_movimiento'] ?? 0);
@@ -63,14 +74,14 @@ class getMovimiento
         }
 
         if (isset($_POST['btnConfirmarAnulacion'])) {
-            if (!$this->validarBoton((string)$_POST['btnConfirmarAnulacion'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnConfirmarAnulacion'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_movimiento = (int)($_POST['id_movimiento'] ?? 0);
             $motivo_anulacion = trim((string)($_POST['motivo_anulacion'] ?? ''));
 
-            if (!$this->validarMotivoAnulacion($motivo_anulacion)) {
+            if (!$get->validarMotivoAnulacion($motivo_anulacion)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar el motivo de la anulación',
@@ -84,19 +95,7 @@ class getMovimiento
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexGestionarMovimientos.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getMovimiento())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

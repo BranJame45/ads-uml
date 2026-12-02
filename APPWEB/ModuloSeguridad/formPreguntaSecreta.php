@@ -18,7 +18,7 @@ class formPreguntaSecreta extends pantalla
         <section class="card login-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Seguridad</span>
-                <h1>Verificar Identidad</h1>
+                <h1>Pregunta Secreta</h1>
                 <p>Paso 2 de 3: Responda su pregunta secreta registrada.</p>
             </div>
             <form action="getRecuperarClave.php" method="POST" class="form-stack" autocomplete="off">

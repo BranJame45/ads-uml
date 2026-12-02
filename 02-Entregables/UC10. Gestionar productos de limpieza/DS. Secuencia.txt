@@ -92,7 +92,7 @@ group AGREGAR PRODUCTO
     encargado -> b_form : clickCancelar(btnCancelar: String)
     b_form --> encargado : Cerrar modal y mantener vista actual
   else el usuario presiona btnGuardarNuevo
-    encargado -> b_form : ingresarDatos(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int, btnGuardarNuevo: String)
+    encargado -> b_form : ingresarDatos(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double, btnGuardarNuevo: String)
     b_form -> ctrl : validarBtnGuardarNuevo(btnGuardarNuevo: String): bool
 
     ctrl -> ctrl : validarBoton(btnGuardarNuevo: String): bool
@@ -102,7 +102,7 @@ group AGREGAR PRODUCTO
       b_msg --> encargado : [Error] Acceso no permitido
     end
 
-    ctrl -> ctrl : validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): int
+    ctrl -> ctrl : validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): int
 
     break si validarCampos() == 0
       ctrl -> b_msg : CI_MensajeSistemaShow(msg: String, descripcion: String, link: String)
@@ -119,7 +119,7 @@ group AGREGAR PRODUCTO
       b_msg --> encargado : [Error] Ya existe un producto registrado con ese nombre
     end
 
-    ctrl -> e_producto : registrarProducto(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): int
+    ctrl -> e_producto : registrarProducto(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): int
     activate e_producto
     e_producto --> ctrl : id_producto
     deactivate e_producto
@@ -179,7 +179,7 @@ group EDITAR PRODUCTO
     encargado -> b_form : clickCancelar(btnCancelar: String)
     b_form --> encargado : Cerrar modal y mantener vista actual
   else el usuario presiona btnGuardarCambios
-    encargado -> b_form : modificarDatos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int, btnGuardarCambios: String)
+    encargado -> b_form : modificarDatos(nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double, btnGuardarCambios: String)
     b_form -> ctrl : validarBtnGuardarCambios(btnGuardarCambios: String): bool
 
     ctrl -> ctrl : validarBoton(btnGuardarCambios: String): bool
@@ -189,7 +189,7 @@ group EDITAR PRODUCTO
       b_msg --> encargado : [Error] Acceso no permitido
     end
 
-    ctrl -> ctrl : validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): int
+    ctrl -> ctrl : validarCampos(nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): int
 
     break si validarCampos() == 0
       ctrl -> b_msg : CI_MensajeSistemaShow(msg: String, descripcion: String, link: String)
@@ -206,7 +206,7 @@ group EDITAR PRODUCTO
       b_msg --> encargado : [Error] El nombre ya está siendo usado por otro producto
     end
 
-    ctrl -> e_producto : actualizarProducto(id_prod: int, nombre: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: int): bool
+    ctrl -> e_producto : actualizarProducto(id_prod: int, nombre: String, descripcion: String, id_categoria: int, id_unidad: int, precio_venta: double, stock_minimo: double): bool
     activate e_producto
     e_producto --> ctrl : confirmacion
     deactivate e_producto

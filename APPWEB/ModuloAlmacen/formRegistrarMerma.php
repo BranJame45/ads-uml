@@ -22,7 +22,7 @@ class formRegistrarMerma extends pantalla
         <section class="card" style="margin-bottom: 1.5rem;">
             <div class="card-header">
                 <span class="eyebrow">Módulo Almacén</span>
-                <h1>Registrar Merma o Pérdida</h1>
+                <h1>Registro de Merma</h1>
                 <p>Seleccione el tipo de ítem (Insumo o Producto Terminado), búsquelo y registre la pérdida y su motivo.</p>
             </div>
 
@@ -53,7 +53,7 @@ class formRegistrarMerma extends pantalla
                     <p>
                         <strong>Ítem:</strong> <?= htmlspecialchars((string)$this->datosItem['nombre'], ENT_QUOTES, 'UTF-8') ?>
                         &nbsp;|&nbsp; <strong>Código:</strong> <?= htmlspecialchars((string)($this->datosItem['codigo'] ?? '-'), ENT_QUOTES, 'UTF-8') ?>
-                        &nbsp;|&nbsp; <strong>Stock Actual:</strong> <?= (int)$this->datosItem['stock_fisico'] ?>
+                        &nbsp;|&nbsp; <strong>Stock Actual:</strong> <?= number_format((float)$this->datosItem['stock_fisico'], 2) ?>
                         &nbsp;|&nbsp; <strong>Costo Unitario:</strong> S/ <?= number_format((float)$this->datosItem['costo_unitario'], 2) ?>
                     </p>
                 <?php else: ?>

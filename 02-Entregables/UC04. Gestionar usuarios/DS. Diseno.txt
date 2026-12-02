@@ -33,7 +33,7 @@ activate ctrl
 
 ctrl -> m_usu : obtenerUsuarios(): array
 activate m_usu
-m_usu -> db : conectarBD(): void
+m_usu -> db : conectarBD(): PDO
 activate db
 db --> m_usu : conn
 m_usu -> db : desconectarBD(): void
@@ -74,7 +74,7 @@ group BUSCAR USUARIO
 
   ctrl -> m_usu : obtenerUsuariosFiltrados(textoBusqueda: String): array
   activate m_usu
-  m_usu -> db : conectarBD(): void
+  m_usu -> db : conectarBD(): PDO
   activate db
   db --> m_usu : conn
   m_usu -> db : desconectarBD(): void
@@ -82,7 +82,7 @@ group BUSCAR USUARIO
   m_usu --> ctrl : listadoFiltrado
   deactivate m_usu
 
-  ctrl -> f_gest : formGestionarUsuarioShow(listadoFiltrado: array): void
+  ctrl -> f_gest : formGestionarUsuarioShow(listadoFiltrado: array, textoBusqueda: String): void
   f_gest -> pant : cabeceraShow("Gestión de Usuarios"): void
   activate pant
   f_gest -> pant : menuShow(): void
@@ -132,7 +132,7 @@ group AGREGAR USUARIO
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_usu : obtenerUsuarios(): array
     activate m_usu
-    m_usu -> db : conectarBD(): void
+    m_usu -> db : conectarBD(): PDO
     activate db
     db --> m_usu : conn
     m_usu -> db : desconectarBD(): void
@@ -192,7 +192,7 @@ group AGREGAR USUARIO
 
     ctrl -> m_usu : verificarDocumentoDuplicado(documento: String): int
     activate m_usu
-    m_usu -> db : conectarBD(): void
+    m_usu -> db : conectarBD(): PDO
     activate db
     db --> m_usu : conn
     m_usu -> db : desconectarBD(): void
@@ -210,11 +210,31 @@ group AGREGAR USUARIO
       deactivate b_msg
     end
 
+    ctrl -> m_usu : verificarUsernameDuplicado(username: String, 0): int
+    activate m_usu
+    m_usu -> db : conectarBD(): PDO
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : resultadoUsername
+    deactivate m_usu
+
+    break si resultadoUsername != 0
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "El nombre de usuario ya está en uso", "indexGestionarUsuario.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
     ctrl -> ctrl : encriptarPassword(password: String): String
 
     ctrl -> m_usu : registrarUsuario(documento: String, nombre_completo: String, username: String, passwordHash: String): int
     activate m_usu
-    m_usu -> db : conectarBD(): void
+    m_usu -> db : conectarBD(): PDO
     activate db
     db --> m_usu : conn
     m_usu -> db : desconectarBD(): void
@@ -224,7 +244,7 @@ group AGREGAR USUARIO
 
     ctrl -> m_urol : registrarRolesUsuario(id_usu: int, roles: array): bool
     activate m_urol
-    m_urol -> db : conectarBD(): void
+    m_urol -> db : conectarBD(): PDO
     activate db
     db --> m_urol : conn
     m_urol -> db : desconectarBD(): void
@@ -242,7 +262,7 @@ group AGREGAR USUARIO
 
     ctrl -> m_usu : obtenerUsuarios(): array
     activate m_usu
-    m_usu -> db : conectarBD(): void
+    m_usu -> db : conectarBD(): PDO
     activate db
     db --> m_usu : conn
     m_usu -> db : desconectarBD(): void
@@ -286,7 +306,7 @@ group EDITAR USUARIO
 
   ctrl -> m_usu : obtenerDatosUsuario(id_usu: int): array
   activate m_usu
-  m_usu -> db : conectarBD(): void
+  m_usu -> db : conectarBD(): PDO
   activate db
   db --> m_usu : conn
   m_usu -> db : desconectarBD(): void
@@ -323,7 +343,7 @@ group EDITAR USUARIO
     ctrl -> ctrl : mostrarListado(): void
     ctrl -> m_usu : obtenerUsuarios(): array
     activate m_usu
-    m_usu -> db : conectarBD(): void
+    m_usu -> db : conectarBD(): PDO
     activate db
     db --> m_usu : conn
     m_usu -> db : desconectarBD(): void
@@ -381,9 +401,29 @@ group EDITAR USUARIO
     get_u -> ctrl : editarUsuario(id_usu: int, nombre_completo: String, username: String, password: String, roles: array): void
     activate ctrl
 
+    ctrl -> m_usu : verificarUsernameDuplicado(username: String, id_usu: int): int
+    activate m_usu
+    m_usu -> db : conectarBD(): PDO
+    activate db
+    db --> m_usu : conn
+    m_usu -> db : desconectarBD(): void
+    deactivate db
+    m_usu --> ctrl : resultadoUsername
+    deactivate m_usu
+
+    break si resultadoUsername != 0
+      ctrl -> b_msg : viewMensajeSistemaShow("Error", "El nombre de usuario ya está en uso", "indexGestionarUsuario.php")
+      activate b_msg
+      b_msg -> pant : cabeceraShow("Error"): void
+      activate pant
+      b_msg -> pant : pieShow(): void
+      deactivate pant
+      deactivate b_msg
+    end
+
     ctrl -> m_usu : actualizarUsuario(id_usu: int, nombre_completo: String, username: String): bool
     activate m_usu
-    m_usu -> db : conectarBD(): void
+    m_usu -> db : conectarBD(): PDO
     activate db
     db --> m_usu : conn
     m_usu -> db : desconectarBD(): void
@@ -395,7 +435,7 @@ group EDITAR USUARIO
       ctrl -> ctrl : encriptarPassword(password: String): String
       ctrl -> m_usu : actualizarPassword(id_usu: int, passwordHash: String): bool
       activate m_usu
-      m_usu -> db : conectarBD(): void
+      m_usu -> db : conectarBD(): PDO
       activate db
       db --> m_usu : conn
       m_usu -> db : desconectarBD(): void
@@ -406,7 +446,7 @@ group EDITAR USUARIO
 
     ctrl -> m_urol : actualizarRolesUsuario(id_usu: int, roles: array): bool
     activate m_urol
-    m_urol -> db : conectarBD(): void
+    m_urol -> db : conectarBD(): PDO
     activate db
     db --> m_urol : conn
     m_urol -> db : desconectarBD(): void
@@ -424,7 +464,7 @@ group EDITAR USUARIO
 
     ctrl -> m_usu : obtenerUsuarios(): array
     activate m_usu
-    m_usu -> db : conectarBD(): void
+    m_usu -> db : conectarBD(): PDO
     activate db
     db --> m_usu : conn
     m_usu -> db : desconectarBD(): void
@@ -468,7 +508,7 @@ group CAMBIAR ESTADO USUARIO
 
   ctrl -> m_usu : obtenerEstadoUsuario(id_usu: int): String
   activate m_usu
-  m_usu -> db : conectarBD(): void
+  m_usu -> db : conectarBD(): PDO
   activate db
   db --> m_usu : conn
   m_usu -> db : desconectarBD(): void
@@ -489,7 +529,7 @@ group CAMBIAR ESTADO USUARIO
   alt si estadoActual == 'Activo'
     ctrl -> m_usu : cambiarEstadoUsuario(id_usu: int, 'Inactivo'): bool
     activate m_usu
-    m_usu -> db : conectarBD(): void
+    m_usu -> db : conectarBD(): PDO
     activate db
     db --> m_usu : conn
     m_usu -> db : desconectarBD(): void
@@ -507,7 +547,7 @@ group CAMBIAR ESTADO USUARIO
   else si estadoActual == 'Inactivo'
     ctrl -> m_usu : cambiarEstadoUsuario(id_usu: int, 'Activo'): bool
     activate m_usu
-    m_usu -> db : conectarBD(): void
+    m_usu -> db : conectarBD(): PDO
     activate db
     db --> m_usu : conn
     m_usu -> db : desconectarBD(): void
@@ -526,7 +566,7 @@ group CAMBIAR ESTADO USUARIO
 
   ctrl -> m_usu : obtenerUsuarios(): array
   activate m_usu
-  m_usu -> db : conectarBD(): void
+  m_usu -> db : conectarBD(): PDO
   activate db
   db --> m_usu : conn
   m_usu -> db : desconectarBD(): void

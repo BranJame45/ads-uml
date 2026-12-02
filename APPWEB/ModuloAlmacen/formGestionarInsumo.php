@@ -21,7 +21,7 @@ class formGestionarInsumo extends pantalla
             <div class="toolbar">
                 <div>
                     <span class="eyebrow">Módulo Almacén</span>
-                    <h1>Gestión de Insumos Químicos</h1>
+                    <h1>Gestión de Insumos</h1>
                 </div>
                 <form action="getInsumo.php" method="POST">
                     <button type="submit" name="btnNuevoInsumo" value="<?= htmlspecialchars($this->btnNuevoInsumo, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-primary">
@@ -71,7 +71,7 @@ class formGestionarInsumo extends pantalla
                                 <td><?= htmlspecialchars((string)($ins['categoria'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars((string)$ins['unidad'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td>S/ <?= number_format((float)$ins['costo_unitario'], 2) ?></td>
-                                <td><?= (int)$ins['stock_fisico'] ?> (mín. <?= (int)$ins['stock_minimo'] ?>)</td>
+                                <td><?= number_format((float)$ins['stock_fisico'], 2) ?> (mín. <?= number_format((float)$ins['stock_minimo'], 2) ?>)</td>
                                 <td>
                                     <span class="badge <?= $esCritico ? 'badge-danger' : 'badge-success' ?>">
                                         <?= htmlspecialchars((string)$ins['estado_stock'], ENT_QUOTES, 'UTF-8') ?>

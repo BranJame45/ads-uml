@@ -20,9 +20,9 @@ package "shared" {
   }
 
   class "ViewMensajeSistema" as b_msg {
-    - lblTitulo : JLabel
-    - lblDescripcion : JLabel
-    - btnAceptar : JButton
+    - lblTitulo : label
+    - lblDescripcion : label
+    - btnAceptar : button
     --
     + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
   }
@@ -35,7 +35,6 @@ package "shared" {
 ' ============================================================
 package "Módulo Seguridad" {
   class "indexActualizarClave" as idx {
-    + activar(): void
   }
 
   class "formActualizarClave" as f_act {
@@ -48,14 +47,13 @@ package "Módulo Seguridad" {
   }
 
   class "formPanelPrincipal" as f_panel {
-    - lblUsuario : label
-    - menuOpciones : nav
+    - datosUsuario : array
+    - listadoRoles : array
     --
-    + formPanelPrincipalShow(): void
+    + formPanelPrincipalShow(datosUsuario: array, listadoRoles: array): void
   }
 
   class "getActualizarClave" as get_a {
-    + procesarPOST(): void
     + validarBoton(btn: String): bool
     + validarCampos(claveActual: String, claveNueva: String): int
     + validarLongitudClave(claveNueva: String): bool
@@ -78,7 +76,7 @@ package "Módulo Seguridad" {
 ' ============================================================
 package "Modelos" {
   class "conexion" as db {
-    + conectarBD(): void
+    + conectarBD(): PDO
     + desconectarBD(): void
     + beginTransaction(): void
     + commit(): void

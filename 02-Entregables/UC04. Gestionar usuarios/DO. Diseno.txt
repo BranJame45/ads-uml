@@ -20,9 +20,9 @@ package "shared" {
   }
 
   class "ViewMensajeSistema" as b_msg {
-    - lblTitulo : JLabel
-    - lblDescripcion : JLabel
-    - btnAceptar : JButton
+    - lblTitulo : label
+    - lblDescripcion : label
+    - btnAceptar : button
     --
     + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
   }
@@ -35,7 +35,6 @@ package "shared" {
 ' ============================================================
 package "Módulo de Seguridad" {
   class "indexGestionarUsuario" as idx {
-    + activar(): void
   }
 
   class "formGestionarUsuario" as f_gest {
@@ -103,7 +102,7 @@ package "Módulo de Seguridad" {
 ' ============================================================
 package "Modelos" {
   class "conexion" as db {
-    + conectarBD(): void
+    + conectarBD(): PDO
     + desconectarBD(): void
     + beginTransaction(): void
     + commit(): void
@@ -121,6 +120,7 @@ package "Modelos" {
     + obtenerUsuarios(): array
     + obtenerUsuariosFiltrados(textoBusqueda: String): array
     + verificarDocumentoDuplicado(documento: String): int
+    + verificarUsernameDuplicado(username: String, idExcluir: int): int
     + registrarUsuario(documento: String, nombre_completo: String, username: String, passwordHash: String): int
     + obtenerDatosUsuario(id_usu: int): array
     + actualizarUsuario(id_usu: int, nombre_completo: String, username: String): bool

@@ -60,7 +60,7 @@ class "CE_usuario" as e_usuario <<Entidad>> {
   - id_usu : INT
   - nombre_completo : VARCHAR(100)
   - username : VARCHAR(50)
-  - password : VARCHAR(8)
+  - password : VARCHAR(255)
   - estado : VARCHAR(10)
   --
   + obtenerUsuarioPorUsername()

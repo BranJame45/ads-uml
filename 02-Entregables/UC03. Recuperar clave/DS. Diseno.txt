@@ -25,7 +25,7 @@ entity "usuario" as m_usu
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-usuario -> idx : activar(): void
+usuario -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarFormularioBuscarUsuario(): void
@@ -93,7 +93,7 @@ group BUSCAR USUARIO
 
     ctrl -> m_usu : obtenerUsuarioPorUsername(username: String): array
     activate m_usu
-    m_usu -> db : conectarBD(): void
+    m_usu -> db : conectarBD(): PDO
     activate db
     db --> m_usu : conn
     m_usu -> db : desconectarBD(): void
@@ -153,7 +153,7 @@ group BUSCAR USUARIO
         deactivate ctrl
         deactivate get_r
       else el usuario presiona btnVerificarRespuesta
-        f_pregunta -> get_r : POST(id_usu: int, respuesta_secreta: String, btnVerificarRespuesta: String)
+        f_pregunta -> get_r : POST(respuesta_secreta: String, btnVerificarRespuesta: String)
         activate get_r
 
         get_r -> get_r : validarBoton(btnVerificarRespuesta: String): bool
@@ -185,7 +185,7 @@ group BUSCAR USUARIO
 
         ctrl -> m_usu : verificarRespuestaSecreta(id_usu: int, respuesta_secreta: String): int
         activate m_usu
-        m_usu -> db : conectarBD(): void
+        m_usu -> db : conectarBD(): PDO
         activate db
         db --> m_usu : conn
         m_usu -> db : desconectarBD(): void
@@ -233,7 +233,7 @@ group BUSCAR USUARIO
             deactivate ctrl
             deactivate get_r
           else el usuario presiona btnGuardarClave
-            f_nueva -> get_r : POST(id_usu: int, claveNueva: String, btnGuardarClave: String)
+            f_nueva -> get_r : POST(claveNueva: String, btnGuardarClave: String)
             activate get_r
 
             get_r -> get_r : validarBoton(btnGuardarClave: String): bool
@@ -265,9 +265,9 @@ group BUSCAR USUARIO
 
             ctrl -> ctrl : encriptarPassword(claveNueva: String): String
 
-            ctrl -> m_usu : actualizarPassword(id_usu: int, passwordEncriptada: String): bool
+            ctrl -> m_usu : actualizarPassword(id_usu: int, passwordHash: String): bool
             activate m_usu
-            m_usu -> db : conectarBD(): void
+            m_usu -> db : conectarBD(): PDO
             activate db
             db --> m_usu : conn
             m_usu -> db : desconectarBD(): void

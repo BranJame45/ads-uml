@@ -24,7 +24,7 @@ class formAgregarProducto extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Almacén</span>
-                <h1>Registrar Producto de Limpieza</h1>
+                <h1>Nuevo Producto</h1>
                 <p>El producto se registrará como terminado con stock físico inicial en cero.</p>
             </div>
             <form action="getProducto.php" method="POST" class="form-stack" autocomplete="off">

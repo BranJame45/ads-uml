@@ -36,9 +36,9 @@ Este manual define las reglas oficiales para construir los **Diagramas de Secuen
 ### 1.2 Paquete del Módulo (Control, Enrutamiento y Vistas concretas)
 En Diseño, el controlador único de Análisis (`CC_*Controller`) y las fronteras genéricas se desdoblan en componentes de código:
 1. **`index<CU>`** (ej. `indexGestionarProducto.php`):
-   - Punto de entrada inicial del CU (recibe `activar()` del Actor) y delega al controlador `mostrarListado()` (o vista inicial en `UC01`).
+   - **Script puro de entrada** (no es una clase POO ni declara método `activar()`): recibe la acción **`Activar`** del Actor (sin `()` ni `: void`) y delega al controlador `mostrarListado()` (o vista inicial en `UC01`). En `DO. Diseno.txt` figura sin operaciones.
 2. **`get<Entidad>`** (ej. `getProducto.php`):
-   - Receptor de todos los `POST` (`procesarPOST()`) enviados desde las vistas (`formGestionar*`, `formAgregar*`, `formEditar*`, `mensajeConfirmacion`).
+   - Receptor directo de todos los `POST(...)` enviados desde las vistas (`formGestionar*`, `formAgregar*`, `formEditar*`, `mensajeConfirmacion`). La clase `get*` declara **únicamente** sus métodos de validación (`validarBoton`, `validarCampos`, etc.), **sin `procesarPOST()`**; la recepción HTTP `POST` se ejecuta directamente en el archivo.
    - Responsabilidades:
      - Valida `isset(btn...)` (`validarBoton(btn: String): bool`). Si falla → llama directo a `ViewMensajeSistema.viewMensajeSistemaShow("Error", "Acceso no permitido", "index<CU>.php")`.
      - Valida campos vacíos / formato básico (`validarCampoBusqueda`, `validarCampos`). Si falla → llama directo a `ViewMensajeSistema.viewMensajeSistemaShow("Error", "...", "index<CU>.php")`.
@@ -55,7 +55,7 @@ En Diseño, el controlador único de Análisis (`CC_*Controller`) y las frontera
 
 ### 1.3 Paquete `Modelos` (Persistencia y `conexion`)
 1. **`conexion`** (clase base de acceso a BD):
-   - Métodos: `conectarBD(): void`, `desconectarBD(): void`, `beginTransaction(): void`, `commit(): void`, `rollBack(): void`.
+   - Métodos: `conectarBD(): PDO`, `desconectarBD(): void`, `beginTransaction(): void`, `commit(): void`, `rollBack(): void`.
 2. **Modelos de tabla (`producto`, `categoria`, `unidad_medida`, `usuario`, etc. — sin prefijo `CE_`):**
    - **Todos los modelos heredan de `conexion`** (`--|> conexion`).
    - En el DS de Diseño, cada llamada desde `control*` a un modelo (ej. `obtenerProductosActivos()`) implica que el modelo ejecuta:
@@ -82,13 +82,13 @@ En Diseño, el controlador único de Análisis (`CC_*Controller`) y las frontera
    - El agente construye el flujo completo en PlantUML según estas reglas (priorizando caminos negativos y respeto estricto de MVC); **no** genera ni gestiona los cuadros/rectángulos de texto visuales de Rose, los cuales añade el usuario manualmente en su herramienta UML.
    - **Separación y espaciado legible:** Mantener líneas en blanco entre bloques lógicos, antes y después de `group`, `break`, `alt`/`else`, y entre transiciones de ida/retorno de flechas (por ejemplo, al partir de `form* -> get* -> control* -> formGestionar*` en `btnCancelar`, o entre validaciones y llamadas a BD), para que las flechas y activaciones se lean con claridad y sin amontonamiento.
 4. **Actor aislado:**
-   - El Actor solo tiene **1 interacción inicial** (`actor -> index* : activar(): void`) y **nada retorna al Actor** en todo el diagrama.
+   - El Actor solo tiene **1 interacción inicial** (`actor -> index* : Activar`, sin `()` ni `: void`) y **nada retorna al Actor** en todo el diagrama.
 5. **Prioridad de rama negativa y Cancelar:**
    - En `alt / else`, **el camino negativo (`btnCancelar`) siempre va 1º**, y en `get*` / `control*` toda validación fallida usa `break si ...` llamando a `ViewMensajeSistema.viewMensajeSistemaShow("Error", ..., ...)`.
    - En Cancelar, se respeta MVC estricto: `form* -> get* : POST(btnCancelar)` → `get* -> control* : cancelarOperacion()` → `control* -> formGestionar* : formGestionar*Show(...)`.
 6. **Firmas completas con parámetros y retorno:**
    - En el DS de Diseño, los métodos muestran tipos y valores concretos (`viewMensajeSistemaShow("Error", "...", "...")`, `cabeceraShow("Nuevo Producto")`).
-   - En el DO de Diseño (`DO. Diseno.txt`), cada clase declara sus **atributos tipados** (`input[text]`, `JLabel`, `int`, `String`, etc.), sus **métodos base con parámetros tipados y retorno**, y sus relaciones de **herencia (`--|>`)** y **asociación/dependencia**.
+   - En el DO de Diseño (`DO. Diseno.txt`), cada clase declara sus **atributos tipados** (`input[text]`, `label`, `button`, `int`, `double`, `String`, etc.), sus **métodos base con parámetros tipados y retorno**, y sus relaciones de **herencia (`--|>`)** y **asociación/dependencia**.
 
 ---
 

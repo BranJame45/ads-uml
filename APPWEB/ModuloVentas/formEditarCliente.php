@@ -18,7 +18,7 @@ class formEditarCliente extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Ventas</span>
-                <h1>Editar Datos del Cliente</h1>
+                <h1>Editar Cliente</h1>
                 <p>El documento es único e inmutable; actualice los datos de contacto.</p>
             </div>
             <form action="getCliente.php" method="POST" class="form-stack" autocomplete="off">

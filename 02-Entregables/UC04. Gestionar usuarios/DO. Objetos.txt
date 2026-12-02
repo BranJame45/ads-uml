@@ -83,12 +83,13 @@ class "CE_usuario" as e_usuario <<Entidad>> {
   - documento : VARCHAR(8)
   - nombre_completo : VARCHAR(100)
   - username : VARCHAR(50)
-  - password : VARCHAR(8)
+  - password : VARCHAR(255)
   - estado : VARCHAR(10)
   --
   + obtenerUsuarios()
   + obtenerUsuariosFiltrados()
   + verificarDocumentoDuplicado()
+  + verificarUsernameDuplicado()
   + registrarUsuario()
   + obtenerDatosUsuario()
   + actualizarUsuario()
@@ -125,10 +126,11 @@ ctrl      --> b_form        : 5b. CI_FormularioUsuarioShow() vacío
 a_admin   --> b_form        : 6b-cancel. [alt-Cancelar] clickCancelar(btnCancelar) → cierra modal
 b_form    --> ctrl          : 6b. [else-GuardarNuevo] ingresarDatos(..., btnGuardarNuevo)
 ctrl      --> e_usuario     : 7b. verificarDocumentoDuplicado(documento)
-ctrl      --> e_usuario     : 8b. registrarUsuario(documento, nombre_completo, username, passwordHash)
-ctrl      --> e_usuario_rol : 9b. registrarRolesUsuario(id_usu, roles)
-ctrl      --> e_usuario     : 10b. obtenerUsuarios()
-ctrl      --> b_ventana     : 11b. CI_VentanaGestionarUsuarioShow(listadoUsuarios)
+ctrl      --> e_usuario     : 8b. verificarUsernameDuplicado(username, 0)
+ctrl      --> e_usuario     : 9b. registrarUsuario(documento, nombre_completo, username, passwordHash)
+ctrl      --> e_usuario_rol : 10b. registrarRolesUsuario(id_usu, roles)
+ctrl      --> e_usuario     : 11b. obtenerUsuarios()
+ctrl      --> b_ventana     : 12b. CI_VentanaGestionarUsuarioShow(listadoUsuarios)
 
 ' -- Rama Editar (1º Cancelar, 2º GuardarCambios) --
 b_ventana --> ctrl          : 4c. [EDITAR] Envía btnEditarUsuario
@@ -136,11 +138,12 @@ ctrl      --> e_usuario     : 5c. obtenerDatosUsuario(id_usu)
 ctrl      --> b_form        : 6c. CI_FormularioUsuarioShow(datosUsuario) con DNI sólo lectura
 a_admin   --> b_form        : 7c-cancel. [alt-Cancelar] clickCancelar(btnCancelar) → cierra modal
 b_form    --> ctrl          : 7c. [else-GuardarCambios] modificarDatos(..., btnGuardarCambios)
-ctrl      --> e_usuario     : 8c. actualizarUsuario(id_usu, nombre_completo, username)
-ctrl      --> e_usuario     : 9c. [opt nueva clave] actualizarPassword(id_usu, passwordHash)
-ctrl      --> e_usuario_rol : 10c. actualizarRolesUsuario(id_usu, roles)
-ctrl      --> e_usuario     : 11c. obtenerUsuarios()
-ctrl      --> b_ventana     : 12c. CI_VentanaGestionarUsuarioShow(listadoUsuarios)
+ctrl      --> e_usuario     : 8c. verificarUsernameDuplicado(username, id_usu)
+ctrl      --> e_usuario     : 9c. actualizarUsuario(id_usu, nombre_completo, username)
+ctrl      --> e_usuario     : 10c. [opt nueva clave] actualizarPassword(id_usu, passwordHash)
+ctrl      --> e_usuario_rol : 11c. actualizarRolesUsuario(id_usu, roles)
+ctrl      --> e_usuario     : 12c. obtenerUsuarios()
+ctrl      --> b_ventana     : 13c. CI_VentanaGestionarUsuarioShow(listadoUsuarios)
 
 ' -- Rama Cambiar Estado --
 b_ventana --> ctrl          : 4d. [CAMBIAR ESTADO] Envía btnCambiarEstado

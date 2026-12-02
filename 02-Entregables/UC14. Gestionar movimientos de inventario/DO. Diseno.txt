@@ -20,9 +20,9 @@ package "shared" {
   }
 
   class "ViewMensajeSistema" as b_msg {
-    - lblTitulo : JLabel
-    - lblDescripcion : JLabel
-    - btnAceptar : JButton
+    - lblTitulo : label
+    - lblDescripcion : label
+    - btnAceptar : button
     --
     + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
   }
@@ -35,7 +35,6 @@ package "shared" {
 ' ============================================================
 package "Módulo Almacén" {
   class "indexGestionarMovimientos" as idx {
-    + activar(): void
   }
 
   class "formGestionarMovimientos" as f_mov {
@@ -69,7 +68,6 @@ package "Módulo Almacén" {
   }
 
   class "getMovimiento" as get_m {
-    + procesarPOST(): void
     + validarBoton(btn: String): bool
     + validarMotivoAnulacion(motivo_anulacion: String): bool
   }
@@ -93,7 +91,7 @@ package "Módulo Almacén" {
 ' ============================================================
 package "Modelos" {
   class "conexion" as db {
-    + conectarBD(): void
+    + conectarBD(): PDO
     + desconectarBD(): void
     + beginTransaction(): void
     + commit(): void
@@ -123,7 +121,7 @@ package "Modelos" {
   class "producto" as m_prod {
     - id_prod : int (PK)
     - nombre : String
-    - stock_fisico : int
+    - stock_fisico : double
     --
     + descontarStockFisico(id_prod: int, cantidad: double): bool
     + sumarStockFisico(id_prod: int, cantidad: double): bool

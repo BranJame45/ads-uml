@@ -18,7 +18,7 @@ class formEditarProveedor extends pantalla
         <section class="card form-card">
             <div class="card-header">
                 <span class="eyebrow">Módulo Almacén</span>
-                <h1>Editar Datos del Proveedor</h1>
+                <h1>Editar Proveedor</h1>
                 <p>El RUC es sólo lectura; actualice la razón social y los datos de contacto.</p>
             </div>
             <form action="getProveedor.php" method="POST" class="form-stack" autocomplete="off">

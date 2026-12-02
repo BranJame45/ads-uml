@@ -20,9 +20,9 @@ package "shared" {
   }
 
   class "ViewMensajeSistema" as b_msg {
-    - lblTitulo : JLabel
-    - lblDescripcion : JLabel
-    - btnAceptar : JButton
+    - lblTitulo : label
+    - lblDescripcion : label
+    - btnAceptar : button
     --
     + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
   }
@@ -35,7 +35,6 @@ package "shared" {
 ' ============================================================
 package "Módulo Almacén" {
   class "indexRegistrarProduccion" as idx {
-    + activar(): void
   }
 
   class "formRegistrarProduccion" as f_prod {
@@ -54,14 +53,13 @@ package "Módulo Almacén" {
   }
 
   class "formPanelPrincipal" as f_panel {
-    - lblUsuario : label
-    - menuOpciones : nav
+    - datosUsuario : array
+    - listadoRoles : array
     --
-    + formPanelPrincipalShow(): void
+    + formPanelPrincipalShow(datosUsuario: array, listadoRoles: array): void
   }
 
   class "getProduccion" as get_p {
-    + procesarPOST(): void
     + validarBoton(btn: String): bool
     + validarCampoBusqueda(textoBusqueda: String): bool
     + validarProductoEnSesion(id_producto: int): bool
@@ -87,7 +85,7 @@ package "Módulo Almacén" {
 ' ============================================================
 package "Modelos" {
   class "conexion" as db {
-    + conectarBD(): void
+    + conectarBD(): PDO
     + desconectarBD(): void
     + beginTransaction(): void
     + commit(): void
@@ -98,7 +96,7 @@ package "Modelos" {
     - id_prod : int (PK)
     - codigo : String
     - nombre : String
-    - stock_fisico : int
+    - stock_fisico : double
     - tipo : String
     - estado : String
     --

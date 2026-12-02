@@ -24,7 +24,7 @@ entity "merma" as m_merma
 database "conexion" as db
 
 ' =================== ARRANQUE (ACTOR AISLADO -> INDEX -> CONTROL) ===================
-encargado -> idx : activar(): void
+encargado -> idx : Activar
 activate idx
 
 idx -> ctrl : mostrarFormularioMerma(): void
@@ -63,7 +63,7 @@ group BUSCAR ÍTEM
 
   ctrl -> m_prod : buscarItemPorTipo(tipo: String, textoBusqueda: String): array
   activate m_prod
-  m_prod -> db : conectarBD(): void
+  m_prod -> db : conectarBD(): PDO
   activate db
   db --> m_prod : conn
   m_prod -> db : desconectarBD(): void
@@ -101,7 +101,7 @@ group CONFIRMAR O CANCELAR MERMA
     get_m -> ctrl : cancelarOperacion(): void
     activate ctrl
 
-    ctrl -> f_panel : formPanelPrincipalShow(): void
+    ctrl -> f_panel : formPanelPrincipalShow(datosUsuario: array, listadoRoles: array): void
     activate f_panel
     f_panel -> pant : cabeceraShow("Panel Principal"): void
     activate pant
@@ -157,7 +157,7 @@ group CONFIRMAR O CANCELAR MERMA
 
     ctrl -> m_prod : obtenerStockYCosto(id_prod: int): array
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void
@@ -181,7 +181,7 @@ group CONFIRMAR O CANCELAR MERMA
 
     ctrl -> m_merma : registrarMerma(id_prod: int, id_usuario: int, cantidad: double, motivo: String, costo_estimado: double): int
     activate m_merma
-    m_merma -> db : conectarBD(): void
+    m_merma -> db : conectarBD(): PDO
     activate db
     db --> m_merma : conn
     m_merma -> db : desconectarBD(): void
@@ -191,7 +191,7 @@ group CONFIRMAR O CANCELAR MERMA
 
     ctrl -> m_prod : descontarStockFisico(id_prod: int, cantidad: double): bool
     activate m_prod
-    m_prod -> db : conectarBD(): void
+    m_prod -> db : conectarBD(): PDO
     activate db
     db --> m_prod : conn
     m_prod -> db : desconectarBD(): void

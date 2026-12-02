@@ -20,9 +20,9 @@ package "shared" {
   }
 
   class "ViewMensajeSistema" as b_msg {
-    - lblTitulo : JLabel
-    - lblDescripcion : JLabel
-    - btnAceptar : JButton
+    - lblTitulo : label
+    - lblDescripcion : label
+    - btnAceptar : button
     --
     + viewMensajeSistemaShow(tipo: String, descripcion: String, link: String): void
   }
@@ -35,7 +35,6 @@ package "shared" {
 ' ============================================================
 package "Módulo Almacén" {
   class "indexRegistrarIngreso" as idx {
-    + activar(): void
   }
 
   class "formGestionarIngreso" as f_gest {
@@ -73,7 +72,6 @@ package "Módulo Almacén" {
   }
 
   class "getIngreso" as get_i {
-    + procesarPOST(): void
     + validarBoton(btn: String): bool
     + validarCantidadYCosto(cantidad: double, costo_unitario: double): bool
     + validarDatosIngreso(id_prov: int, num_comprobante_prov: String, detalle: array): bool
@@ -100,7 +98,7 @@ package "Módulo Almacén" {
 ' ============================================================
 package "Modelos" {
   class "conexion" as db {
-    + conectarBD(): void
+    + conectarBD(): PDO
     + desconectarBD(): void
     + beginTransaction(): void
     + commit(): void
@@ -148,7 +146,7 @@ package "Modelos" {
     - nombre : String
     - tipo : String
     - costo_unitario : double
-    - stock_fisico : int
+    - stock_fisico : double
     - estado : String
     --
     + obtenerItemsActivos(): array

@@ -127,7 +127,7 @@ class "CE_producto" as e_producto <<Entidad>> {
   - nombre : VARCHAR(100)
   - tipo : VARCHAR(20)
   - costo_unitario : DECIMAL(10,2)
-  - stock_fisico : INT
+  - stock_fisico : DECIMAL(10,2)
   - estado : VARCHAR(10)
   --
   + obtenerItemsActivos()

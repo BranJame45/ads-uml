@@ -24,15 +24,26 @@ class getRecuperarClave
     {
         return mb_strlen($claveNueva, 'UTF-8') >= 8;
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getRecuperarClave();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexRecuperarClave.php'
+            );
+        };
+
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -44,12 +55,12 @@ class getRecuperarClave
         }
 
         if (isset($_POST['btnBuscarUsuario'])) {
-            if (!$this->validarBoton((string)$_POST['btnBuscarUsuario'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnBuscarUsuario'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $username = trim((string)($_POST['username'] ?? ''));
-            if (!$this->validarCampoUsername($username)) {
+            if (!$get->validarCampoUsername($username)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar su nombre de usuario',
@@ -62,12 +73,12 @@ class getRecuperarClave
         }
 
         if (isset($_POST['btnVerificarRespuesta'])) {
-            if (!$this->validarBoton((string)$_POST['btnVerificarRespuesta'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnVerificarRespuesta'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $respuesta_secreta = trim((string)($_POST['respuesta_secreta'] ?? ''));
-            if (!$this->validarCampoRespuesta($respuesta_secreta)) {
+            if (!$get->validarCampoRespuesta($respuesta_secreta)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar su respuesta secreta',
@@ -77,7 +88,7 @@ class getRecuperarClave
             }
             $id_usu = (int)($_SESSION['recuperar_id_usu'] ?? 0);
             if ($id_usu <= 0) {
-                $this->mostrarAccesoNoPermitido();
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $control->verificarRespuesta($id_usu, $respuesta_secreta);
@@ -85,12 +96,12 @@ class getRecuperarClave
         }
 
         if (isset($_POST['btnGuardarClave'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarClave'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarClave'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $claveNueva = trim((string)($_POST['claveNueva'] ?? ''));
-            if (!$this->validarLongitudClave($claveNueva)) {
+            if (!$get->validarLongitudClave($claveNueva)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'La nueva contraseña debe tener al menos 8 caracteres',
@@ -100,26 +111,14 @@ class getRecuperarClave
             }
             $id_usu = (int)($_SESSION['recuperar_id_usu'] ?? 0);
             if ($id_usu <= 0 || empty($_SESSION['recuperar_verificado'])) {
-                $this->mostrarAccesoNoPermitido();
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $control->guardarNuevaClave($id_usu, $claveNueva);
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexRecuperarClave.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getRecuperarClave())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

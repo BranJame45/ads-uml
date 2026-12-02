@@ -41,11 +41,22 @@ class getCliente
     {
         return trim($nombre) === '' ? 0 : 1;
     }
+}
 
-    public function procesarPOST(): void
-    {
+// Recepción directa de la petición HTTP POST
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+    (static function (): void {
+        $get = new getCliente();
+        $mostrarAccesoNoPermitido = static function (): void {
+            (new ViewMensajeSistema())->viewMensajeSistemaShow(
+                'Error',
+                'Acceso no permitido',
+                'indexGestionarCliente.php'
+            );
+        };
+
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $this->mostrarAccesoNoPermitido();
+            $mostrarAccesoNoPermitido();
             return;
         }
 
@@ -53,7 +64,7 @@ class getCliente
 
         if (isset($_POST['btnBuscar'])) {
             $textoBusqueda = trim((string)($_POST['txtBuscador'] ?? ''));
-            if (!$this->validarCampoBusqueda($textoBusqueda)) {
+            if (!$get->validarCampoBusqueda($textoBusqueda)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'Debe ingresar un documento o nombre para buscar',
@@ -71,8 +82,8 @@ class getCliente
         }
 
         if (isset($_POST['btnNuevoCliente'])) {
-            if (!$this->validarBoton((string)$_POST['btnNuevoCliente'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnNuevoCliente'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $control->mostrarFormularioAgregar();
@@ -80,8 +91,8 @@ class getCliente
         }
 
         if (isset($_POST['btnGuardarNuevo'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarNuevo'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarNuevo'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $tipo_documento = trim((string)($_POST['tipo_documento'] ?? ''));
@@ -91,7 +102,7 @@ class getCliente
             $correo = trim((string)($_POST['correo'] ?? ''));
             $direccion = trim((string)($_POST['direccion'] ?? ''));
 
-            if ($this->validarCampos($tipo_documento, $documento, $nombre) === 0) {
+            if ($get->validarCampos($tipo_documento, $documento, $nombre) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'El tipo de documento, número de documento y nombre son obligatorios',
@@ -100,7 +111,7 @@ class getCliente
                 return;
             }
 
-            if (!$this->validarFormatoDocumento($tipo_documento, $documento)) {
+            if (!$get->validarFormatoDocumento($tipo_documento, $documento)) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'El DNI debe tener 8 dígitos o el RUC 11 dígitos',
@@ -114,8 +125,8 @@ class getCliente
         }
 
         if (isset($_POST['btnEditarCliente'])) {
-            if (!$this->validarBoton((string)$_POST['btnEditarCliente'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnEditarCliente'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_cliente = (int)($_POST['id_cliente'] ?? 0);
@@ -124,8 +135,8 @@ class getCliente
         }
 
         if (isset($_POST['btnGuardarCambios'])) {
-            if (!$this->validarBoton((string)$_POST['btnGuardarCambios'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnGuardarCambios'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_cliente = (int)($_POST['id_cliente'] ?? 0);
@@ -134,7 +145,7 @@ class getCliente
             $correo = trim((string)($_POST['correo'] ?? ''));
             $direccion = trim((string)($_POST['direccion'] ?? ''));
 
-            if ($this->validarCamposEdicion($nombre) === 0) {
+            if ($get->validarCamposEdicion($nombre) === 0) {
                 (new ViewMensajeSistema())->viewMensajeSistemaShow(
                     'Error',
                     'El nombre o razón social es obligatorio',
@@ -148,8 +159,8 @@ class getCliente
         }
 
         if (isset($_POST['btnEliminarCliente'])) {
-            if (!$this->validarBoton((string)$_POST['btnEliminarCliente'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnEliminarCliente'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_cliente = (int)($_POST['id_cliente'] ?? 0);
@@ -158,8 +169,8 @@ class getCliente
         }
 
         if (isset($_POST['btnAceptar'])) {
-            if (!$this->validarBoton((string)$_POST['btnAceptar'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnAceptar'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_cliente = (int)($_POST['id_prod'] ?? ($_POST['id'] ?? 0));
@@ -168,8 +179,8 @@ class getCliente
         }
 
         if (isset($_POST['btnHistorialCliente'])) {
-            if (!$this->validarBoton((string)$_POST['btnHistorialCliente'])) {
-                $this->mostrarAccesoNoPermitido();
+            if (!$get->validarBoton((string)$_POST['btnHistorialCliente'])) {
+                $mostrarAccesoNoPermitido();
                 return;
             }
             $id_cliente = (int)($_POST['id_cliente'] ?? 0);
@@ -177,19 +188,7 @@ class getCliente
             return;
         }
 
-        $this->mostrarAccesoNoPermitido();
-    }
-
-    private function mostrarAccesoNoPermitido(): void
-    {
-        (new ViewMensajeSistema())->viewMensajeSistemaShow(
-            'Error',
-            'Acceso no permitido',
-            'indexGestionarCliente.php'
-        );
-    }
-}
-
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
-    (new getCliente())->procesarPOST();
+        $mostrarAccesoNoPermitido();
+    
+    })();
 }

@@ -37,7 +37,7 @@ class formDetalleMovimiento extends pantalla
             </p>
             <p>
                 <strong>Cantidad del Movimiento:</strong> <?= number_format((float)$this->datosMovimiento['cantidad'], 2) ?>
-                &nbsp;|&nbsp; <strong>Stock Físico Actual del Ítem:</strong> <?= (int)$this->datosMovimiento['stock_fisico'] ?>
+                &nbsp;|&nbsp; <strong>Stock Físico Actual del Ítem:</strong> <?= number_format((float)$this->datosMovimiento['stock_fisico'], 2) ?>
                 &nbsp;|&nbsp; <strong>Estado:</strong> <?= htmlspecialchars((string)$this->datosMovimiento['estado'], ENT_QUOTES, 'UTF-8') ?>
             </p>
             <?php if (!empty($this->datosMovimiento['motivo_anulacion'])): ?>
