@@ -129,6 +129,7 @@ if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
             }
             $id_prod = (int)($_POST['id_prod'] ?? 0);
             $nombre = trim((string)($_POST['nombre'] ?? ''));
+            $descripcion = trim((string)($_POST['descripcion'] ?? ''));
             $id_categoria = (int)($_POST['id_categoria'] ?? 0);
             $id_unidad = (int)($_POST['id_unidad'] ?? 0);
             $id_prov = (int)($_POST['id_prov'] ?? 0);
